@@ -222,6 +222,8 @@ body.full .wrap .view{display:block!important;position:static;max-height:none;ov
 .drawer .db{flex:1;overflow:auto;padding:12px 16px;overscroll-behavior:contain}
 .drawer .df{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
 .drawer .df button{min-height:36px;font-size:13px}
+.drawer .dfa{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.codvisto{font:600 14px ui-monospace,Menlo,Consolas,monospace;color:var(--ink);letter-spacing:.02em;word-break:break-all}
 .dt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dform{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;margin-top:8px}
 .dform button{min-height:42px;font-size:13.5px}
@@ -557,7 +559,13 @@ table.sc tr.sep td{border-top:1px solid var(--p-rule)}
     <div class="db">
       <div id="archCode">
         <p class="hint">Scegli un codice dell’archivio (almeno 8 caratteri) e usa lo stesso su tutti i tuoi dispositivi: con il codice vedi l’elenco delle tue schede e le modifichi da qualsiasi telefono o computer. Non darlo agli investitori.</p>
-        <div class="cp"><input id="codice" type="password" autocomplete="current-password" placeholder="Codice dell’archivio"><button type="button" id="bCodice">Apri l’archivio</button></div>
+        <form class="cp" id="fCodice" action="#" autocomplete="on"><input type="text" name="username" autocomplete="username" value="Archivio schede DiSalento" hidden readonly><input id="codice" name="password" type="password" autocomplete="current-password" placeholder="Codice dell’archivio"><button type="submit" id="bCodice">Apri l’archivio</button></form>
+        <p class="hint" style="margin-top:8px">Codice dimenticato? Non si può leggere nemmeno dal database (è salvato cifrato): chiedi un link di recupero, con cui scegli un codice nuovo e ritrovi tutte le schede.</p>
+      </div>
+      <div id="archReset" hidden>
+        <p class="hint"><b style="color:var(--ink)">Recupero dell’archivio.</b> Scegli un codice nuovo (almeno 8 caratteri): le tue schede e le cartelle passano al nuovo codice. Il link di recupero vale una volta sola.</p>
+        <form class="cp" id="fReset" action="#" autocomplete="on"><input type="text" name="username" autocomplete="username" value="Archivio schede DiSalento" hidden readonly><input id="codiceNuovo" name="password" type="password" autocomplete="new-password" placeholder="Nuovo codice dell’archivio" minlength="8"><button type="submit" class="main" id="bReset2">Salva il nuovo codice</button></form>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="vediNuovo"> Mostra mentre scrivo</label>
       </div>
       <div id="archTools" hidden>
         <div class="dt"><button type="button" class="main" id="bNuova2">+ Nuova scheda</button><button type="button" id="bCartNew">+ Nuova cartella</button></div>
@@ -569,7 +577,7 @@ table.sc tr.sep td{border-top:1px solid var(--p-rule)}
       <p class="dmsg" id="archMsg" role="status"></p>
       <div id="archList" class="alist"></div>
     </div>
-    <div class="df"><span id="archInfo"></span><button type="button" id="bCodEsci">Cambia codice</button></div>
+    <div class="df"><span id="archInfo"></span><span class="dfa"><button type="button" id="bCodVedi">Mostra il codice</button><button type="button" id="bCodEsci">Cambia codice</button></span></div>
   </aside>
 </div>
 <div class="modal" id="mShare" hidden role="dialog" aria-modal="true" aria-labelledby="mShareT">
@@ -1918,7 +1926,8 @@ const IC={cart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 
   link:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'};
 const ARC={righe:[],cartelle:[],vista:'*',q:'',form:null};
 const dataIt=d=>new Date(d).toLocaleString('it-IT',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-async function archivio(){$('mArch').hidden=false;const L2=$('archList');$('archCode').hidden=!!CODICE;$('bCodEsci').hidden=!CODICE;$('archTools').hidden=!CODICE;$('archInfo').textContent='';
+async function archivio(){$('mArch').hidden=false;const L2=$('archList');$('archCode').hidden=!!CODICE;$('bCodEsci').hidden=!CODICE;$('bCodVedi').hidden=!CODICE;$('archTools').hidden=!CODICE;$('archReset').hidden=true;$('archInfo').textContent='';
+  {const b=$('bCodVedi');delete b.dataset.on;b.textContent='Mostra il codice'}
   if(!online()){offline('Le mie schede');return}
   if(!CODICE){L2.innerHTML='';$('codice').focus();return}
   L2.innerHTML='<p class="hint">Carico le tue schede…</p>';
@@ -1962,11 +1971,23 @@ $('mArch').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.sp
   await azioneArch('sc_sposta',{p_id:t.dataset.sposta,p_cartella:t.value||null},t.value?`Scheda spostata in “${t.value}”.`:'Scheda tolta dalla cartella.')});
 $('bArch').onclick=archivio;$('bArch2').onclick=archivio;
 $('bArchClose').onclick=()=>{$('mArch').hidden=true};
+$('fCodice').addEventListener('submit',e=>e.preventDefault()); /* Invio nel campo preme il tasto, che fa il lavoro */
 $('bCodice').onclick=async()=>{const c=$('codice').value.trim();if(c.length<8){status('Il codice dell’archivio deve avere almeno 8 caratteri.');$('codice').focus();return}
   CODICE=c;try{localStorage.setItem('sc-codice',c)}catch(e){}$('codice').value='';
   if(SID&&MODE==='view'&&!SOLO){try{if(await rpc('sc_verifica',{p_id:SID,p_chiave:null,p_codice:CODICE}))abilitaModifica()}catch(e){}}
   archivio()};
-$('codice').addEventListener('keydown',e=>{if(e.key==='Enter')$('bCodice').click()});
+/* il codice salvato su questo dispositivo si può rileggere (per scriverlo su un altro) */
+$('bCodVedi').onclick=()=>{const i=$('archInfo'),b=$('bCodVedi');if(b.dataset.on){delete b.dataset.on;b.textContent='Mostra il codice';disegnaArch();return}
+  b.dataset.on=1;b.textContent='Nascondi';i.innerHTML=`Codice: <span class="codvisto">${esc(CODICE)}</span>`;setTimeout(()=>{if(b.dataset.on)b.click()},20000)};
+/* link di recupero ?reset=<permesso>: si sceglie un codice nuovo e l'archivio passa a quello */
+const RESET=/^[0-9a-f]{32}$/i.test(QS.get('reset')||'')?QS.get('reset').toLowerCase():null;
+function apriReset(){$('mArch').hidden=false;$('archCode').hidden=true;$('archTools').hidden=true;$('bCodEsci').hidden=true;$('bCodVedi').hidden=true;$('archReset').hidden=false;$('archList').innerHTML='';$('archInfo').textContent='';setTimeout(()=>$('codiceNuovo').focus(),50)}
+$('vediNuovo').onchange=e=>{$('codiceNuovo').type=e.target.checked?'text':'password'};
+$('fReset').addEventListener('submit',async e=>{e.preventDefault();const c=$('codiceNuovo').value.trim();if(c.length<8){msgArch('Il codice deve avere almeno 8 caratteri.');$('codiceNuovo').focus();return}
+  $('bReset2').disabled=true;try{const n=await rpc('sc_nuovo_codice',{p_token:RESET,p_codice:c});CODICE=c;try{localStorage.setItem('sc-codice',c)}catch(x){}
+    try{const u=new URL(location.href);u.searchParams.delete('reset');history.replaceState(null,'',u.pathname+u.search)}catch(x){}
+    $('archReset').hidden=true;$('bCodVedi').hidden=false;await archivio();msgArch(`Fatto: ${n} ${n===1?'scheda è':'schede sono'} di nuovo nel tuo archivio con il codice nuovo. Usa questo codice anche sugli altri dispositivi.`)}
+  catch(err){msgArch(err.message||'Non riesco a salvare il codice.')}finally{$('bReset2').disabled=false}});
 $('bCodEsci').onclick=()=>{CODICE='';try{localStorage.removeItem('sc-codice')}catch(e){}ARC.vista='*';archivio()};
 /* conferma con un secondo tocco: il tasto diventa rosso per 4 secondi */
 const secondo=(b,testo)=>{if(b.dataset.sure)return true;b.dataset.sure=1;const h=b.innerHTML;b.classList.add('sure');b.textContent=testo;setTimeout(()=>{if(!b.isConnected)return;delete b.dataset.sure;b.classList.remove('sure');b.innerHTML=h},4000);return false};
@@ -1988,7 +2009,7 @@ if(MODE==='view'){document.body.classList.add('viewer');$('wrap').dataset.tab='p
 function vistaInvestitore(){if(MODE!=='view')return;const v=S.opt.vistaLink==='web'?'web':'a4';$('vMode').hidden=v!=='web';setVista(v)}
 const SITO='https://antoniodenuccio1995-a11y.github.io/disalento.schedeint/';
 /* versione dello strumento: se sul sito ce n'è una più nuova (GitHub tiene in memoria la pagina fino a 10 minuti) compare l'avviso con "Aggiorna" */
-const VERSIONE='2026-11-27.6';let verNo=false;
+const VERSIONE='2026-12-11.1';let verNo=false;
 async function controllaVersione(){if(!online()||verNo||MODE==='view'||document.hidden)return;
   try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const VERSIONE='([^']+)'/.exec(await r.text());if(m&&m[1]!==VERSIONE)$('nuovaVer').hidden=false}catch(e){}}
 $('bNuovaVer').onclick=async()=>{$('bNuovaVer').disabled=true;try{if(dirty)await salvaCloud()}catch(e){}location.reload()};
@@ -1999,6 +2020,7 @@ function offline(cosa){$('mArch').hidden=false;$('archCode').hidden=true;$('bCod
 if(!SID&&online()){$('localHint').hidden=false;$('bArch3').onclick=archivio}
 else if(!online()){$('localHint').hidden=false;$('localHint').querySelector('span').innerHTML='<b>Copia non collegata al database.</b> Condividi e “Le mie schede” funzionano dal sito dello strumento.';$('bArch3').textContent='Apri il sito';$('bArch3').onclick=()=>{window.open(SITO,'_blank','noopener')||(location.href=SITO)}}
 lists();render();
+if(RESET&&online())apriReset();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
 if(SID){document.body.classList.add('carica');status('Carico la scheda…');caricaCloud(true).finally(()=>document.body.classList.remove('carica')).then(async()=>{status('');vistaInvestitore();if(MODE==='view'&&CODICE&&!SOLO){try{if(await rpc('sc_verifica',{p_id:SID,p_chiave:null,p_codice:CODICE}))abilitaModifica()}catch(e){}}}).catch(err=>status(err.message||'Non riesco a caricare la scheda.'));
   setInterval(controllaCloud,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)controllaCloud()});

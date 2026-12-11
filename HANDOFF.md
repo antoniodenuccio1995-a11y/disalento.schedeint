@@ -106,6 +106,14 @@ Per ripartire: apri una nuova sessione con il repository `antoniodenuccio1995-a1
   - **bozza locale:** senza `?s=`;
   - **modifica:** `?s=id` più `#k=chiave`. La chiave viene ricordata in `sc-chiavi`, il codice dell'archivio in `sc-codice`;
   - **lettura:** senza chiave, oppure con `&v=1` (sempre in sola lettura). Le schede si aggiornano ogni 8 secondi.
+  - **codice dimenticato:** non si recupera (c'è solo l'impronta). Si crea un permesso monouso, valido 48 ore, e si manda il link `?reset=<permesso>`: lì si sceglie un codice nuovo e `sc_nuovo_codice` sposta schede e cartelle. Per creare il permesso, con l'SQL del progetto (`<inizio impronta>` sono i primi caratteri di `sc_schede.archivio`):
+    ```sql
+    with t as (select encode(extensions.gen_random_bytes(16),'hex') tok),
+    i as (insert into public.sc_reset select encode(extensions.digest(tok,'sha256'),'hex'),
+          (select archivio from public.sc_schede where archivio like '<inizio impronta>%' limit 1), now()+interval '48 hours' from t)
+    select tok from t;
+    ```
+  - **"Mostra il codice"** nel pannello Le mie schede rilegge il codice salvato su quel dispositivo.
   - **cosa vede chi apre il link:** le pagine A4 (predefinito) o la vista web, scelta in Condividi e salvata con la scheda (`S.opt.vistaLink`). La vista web è ancora in prova.
 - **Dentro claude.ai:** la CSP blocca Supabase, quindi l'artifact mostra un tasto per aprire il sito.
 
@@ -120,7 +128,7 @@ node test.js ../index.html out/base --photos --exports --mobile
 ```
 
 ```bash
-for t in fmt cloud righe pag web logo qp menu arch; do node $t.js ../index.html out/$t; done
+for t in fmt cloud righe pag web logo qp menu arch reset; do node $t.js ../index.html out/$t; done
 ```
 
 `harness.js` serve le librerie e i caratteri da `node_modules` e blocca la rete; `cloud.js` e `web.js` simulano Supabase. Playwright e Chromium sono già installati nelle sessioni cloud.
