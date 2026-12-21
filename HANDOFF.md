@@ -4,7 +4,7 @@ Note tecniche per riprendere il lavoro in una nuova sessione. Aggiornate al 27 n
 
 Per ripartire: apri una nuova sessione con il repository `antoniodenuccio1995-a11y/disalento.schedeint` e scrivi «Leggi HANDOFF.md e ROADMAP.md e continua».
 
-> Questo repository è pubblico. Qui non vanno messi link con `#k=`, codici dell'archivio, numeri delle schede o analisi interne sulle operazioni.
+> Questo repository diventa privato (scelta del 21/12/2026, vedi README «Pubblicazione»); fino al passaggio è ancora pubblico. Qui non vanno messi link con `#k=`, codici dell'archivio, numeri delle schede o analisi interne sulle operazioni.
 
 ## Cos'è
 

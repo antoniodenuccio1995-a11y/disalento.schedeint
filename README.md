@@ -45,6 +45,14 @@ Tutti i valori sono al lordo delle imposte.
 
 ## Pubblicazione
 
+**Dal 21/12/2026 (scelta di Antonio)**: il repository diventa **privato** e lo strumento si pubblica su **Cloudflare Pages** (`https://disalento-schede.pages.dev/`).
+- Cloudflare: Workers & Pages → Create → Pages → Connect to Git → `disalento.schedeint`, nome progetto `disalento-schede`, ramo `main`, build command `sh build.sh`, output `dist`.
+- `build.sh` copia online **solo** i file pubblici (index.html, immagini, robots.txt, `_headers`) e scrive il nuovo indirizzo; README, HANDOFF, ROADMAP, `test/` e `supabase/` non vanno online.
+- Il vecchio indirizzo su github.io rimanda al nuovo con la pagina in `riquality-immobiliare/strumenti/rinvio-schede/`.
+- Ordine: prima Cloudflare acceso e provato, poi il rinvio, **solo dopo** il repository privato (appena diventa privato GitHub Pages si spegne).
+
+Prima (fino al passaggio):
+
 GitHub Pages pubblica la cartella principale di `main`: Settings → Pages → Deploy from a branch → `main` / `(root)`.
 
 Per un dominio aziendale (per esempio `schede.disalento.it`):
