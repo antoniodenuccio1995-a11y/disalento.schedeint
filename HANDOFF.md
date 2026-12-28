@@ -84,6 +84,11 @@ Per ripartire: apri una nuova sessione con il repository `antoniodenuccio1995-a1
 - **Pagina 2, fonti:** il modulo `versamenti` ("Quanto versa l'investitore"), sotto capitale e prezzo, mostra una riga con il capitale complessivo e la barra proporzionale tra la parte scomputata dal credito e quella da versare; le due fonti fanno il capitale (come in una tabella fonti e impieghi). Senza parte scomputata mostra le caselle.
 - **Excel:** colonne SI/NO e VERSA/SCOMPUTO con i totali.
 
+**Inquadratura delle foto**
+- Copertina: `S.fotoPos` ("X% Y%", 0–100) e `S.fotoZoom` (1–3); galleria: `galleria[i].pos` e `galleria[i].zoom`. `okPos`/`okZoom` li ripuliscono in `normalize()`; una foto nuova riparte dal centro senza zoom.
+- Le cornici hanno `data-ph` (cover/gal), `data-i`, `data-u` (URL blob) e `data-z`. `inquadra(el)` calcola `background-size` dallo zoom e dalle proporzioni vere della foto (`natSize`, in cache); si richiama dopo `render()`, nella vista web, nel pannello rapido e nella copia per il PDF.
+- Trascinamento con i pointer events: sul computer direttamente nell'anteprima, sul telefono nella cornice del pannello rapido (sulla scheda il dito fa scorrere la pagina). Dopo un trascinamento il clic non apre il pannello. Nel pannello: zoom e "Centra". Le planimetrie (`fit`) non si spostano.
+
 **Formati e viste**
 - **Formato degli importi:**
   - `fmtAbs(n, modo)` con i modi `eur` (esatti), `tondo` (arrotondati) e `k` (185k €).
@@ -136,7 +141,7 @@ node test.js ../index.html out/base --photos --exports --mobile
 ```
 
 ```bash
-for t in fmt cloud righe pag web logo qp menu arch reset versa; do node $t.js ../index.html out/$t; done
+for t in fmt cloud righe pag web logo qp menu arch reset versa foto; do node $t.js ../index.html out/$t; done
 ```
 
 `harness.js` serve le librerie e i caratteri da `node_modules` e blocca la rete; `cloud.js` e `web.js` simulano Supabase. Playwright e Chromium sono già installati nelle sessioni cloud.

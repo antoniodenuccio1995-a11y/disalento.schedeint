@@ -381,6 +381,15 @@ body.viewer .page.over{box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 28px rgba(0,0,
 .neg{color:var(--p-bad)!important}
 
 .cover{height:210px;border-radius:2px;background-color:#EFE8E0;background-size:cover;background-repeat:no-repeat}
+body:not(.viewer) #stage [data-ph]{cursor:grab;position:relative}
+body:not(.viewer) #stage [data-ph].drag{cursor:grabbing}
+body:not(.viewer) #stage [data-ph]:hover::after{content:"Trascina per spostare la foto";position:absolute;left:10px;top:10px;font:600 12px/1 var(--sans);letter-spacing:0;color:#fff;background:rgba(20,16,12,.72);padding:6px 10px;border-radius:999px;pointer-events:none}
+@media (hover:none){body:not(.viewer) #stage [data-ph]:hover::after{content:"Tocca per zoom e inquadratura"}}
+.qframe{width:100%;border-radius:8px;background-color:#EFE8E0;background-size:cover;background-repeat:no-repeat;cursor:grab;touch-action:none;margin:6px 0 4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.qframe.drag{cursor:grabbing}
+.qz{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;color:var(--mute);margin-bottom:6px}
+.qz input[type=range]{padding:0;min-height:32px;accent-color:var(--accent)}
+.qz button{min-height:36px;font-size:13px}
 .cap{font-size:9.5px;color:var(--p-mute);margin-top:5px;letter-spacing:.02em}
 .hero .eyebrow{font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--p-terra)}
 .hero .t1{font:400 38px/1.05 var(--serif);margin:8px 0 6px;letter-spacing:-.012em;color:var(--p-title,var(--p-ink))}
@@ -665,8 +674,8 @@ table.sc tr.sep td{border-top:1px solid var(--p-rule)}
       <label class="chk" style="margin-top:12px"><input type="checkbox" data-o="galGrande"> Galleria con foto grandi (adatta a una pagina dedicata)</label>
       <label class="chk" style="margin-top:12px"><input type="checkbox" data-o="logoSito"> Usa il logo DiSalento del sito in testata (se non carichi un altro logo qui sopra)</label>
       <label class="chk" style="margin-top:6px"><input type="checkbox" data-o="logoSoc"> Logo Riquality nel piè di pagina</label>
-      <label class="f" for="fotoPos">Inquadratura della copertina</label>
-      <select id="fotoPos" data-k="fotoPos"><option value="50% 20%">Parte alta</option><option value="50% 50%">Centro</option><option value="50% 80%">Parte bassa</option></select>
+      <p class="hint" style="margin-top:12px">Inquadratura: trascina le foto direttamente nell’anteprima. Toccando una foto si apre il riquadro con lo zoom; sul telefono la sposti lì.</p>
+      <div class="chips" id="fotoPre"><button type="button" data-fpre="50% 20%">Copertina: parte alta</button><button type="button" data-fpre="50% 50%">Al centro</button><button type="button" data-fpre="50% 80%">Parte bassa</button></div>
       <label class="f" for="fotoCap">Didascalia della copertina (facoltativa)</label><input id="fotoCap" data-k="fotoCap" placeholder="Es. Render del progetto">
       <div class="two"><div><label class="f" for="brand">Marchio (se manca il logo)</label><input id="brand" data-k="brand"></div><div><label class="f" for="brandSub">Sotto il marchio</label><input id="brandSub" data-k="brandSub"></div></div>
     </div></details>
@@ -834,7 +843,7 @@ const ESEMPIO={societa:'Riquality',brand:'DiSalento',brandSub:'Case tipiche e di
   claim:'Ruggiano, frazione di Salve (Lecce)',sottotitolo:'Acquisto, lavori e rivendita in circa 12 mesi',
   descr:'Proponiamo l’acquisto di una casa da sistemare a Ruggiano, a pochi chilometri dalle spiagge di Pescoluse e Torre Pali. Dopo demolizioni e ricostruzioni, la casa si rivende non finita, con il progetto pronto.',
   data:'29 ottobre 2026',footer:'Riquality S.r.l.s. · Proposta preliminare',
-  quotaInv:50,mesi:12,scenPct:15,foto:'',fotoPos:'50% 50%',fotoCap:'',
+  quotaInv:50,mesi:12,scenPct:15,foto:'',fotoPos:'50% 50%',fotoZoom:1,fotoCap:'',
   galleria:[{src:'',cap:'La casa oggi',fit:false},{src:'',cap:'Il progetto',fit:false},{src:'',cap:'La planimetria',fit:true}],
   dati:[{l:'Località',v:'Ruggiano, Salve (LE)'},{l:'Spiagge a pochi km',v:'Pescoluse e Torre Pali'},{l:'Alla vendita',v:'Non finita, con progetto'}],
   capitale:[{l:'Acquisto dell’immobile',v:32000},{l:'Demolizioni e ricostruzioni',v:30000},{l:'Progetto',v:5000},{l:'Intermediazione',v:3000},{l:'Atto',v:3000}],
@@ -888,6 +897,9 @@ const IMG_RE=/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/
 const okImg=s=>typeof s==='string'&&IMG_RE.test(s)?s:'';
 let statusT;const status=t=>{$('status').textContent=t;clearTimeout(statusT);if(t)statusT=setTimeout(()=>{$('status').textContent=''},7000)};
 
+/* inquadratura delle foto: posizione "X% Y%" (0–100) e zoom da 1 a 3 */
+const okPos=p=>{const m=/^\s*(\d{1,3}(?:\.\d+)?)%\s+(\d{1,3}(?:\.\d+)?)%\s*$/.exec(String(p||''));return m&&+m[1]<=100&&+m[2]<=100?`${+(+m[1]).toFixed(1)}% ${+(+m[2]).toFixed(1)}%`:'50% 50%'};
+const okZoom=z=>Math.min(3,Math.max(1,Math.round((+z||1)*100)/100));
 /* ---------- stato ---------- */
 function normalize(o){
   o=o&&typeof o==='object'?o:{};
@@ -904,8 +916,8 @@ function normalize(o){
   s.stress=Object.assign({lavori:20,mesi:18},s.stress||{});
   if(typeof s.destinatario!=='string')s.destinatario='';
   s.contatti=Object.assign({nome:'',ruolo:'',tel:'',email:''},s.contatti||{});
-  const g=Array.isArray(s.galleria)?s.galleria:[];s.galleria=[0,1,2].map(i=>({src:okImg(g[i]&&g[i].src),cap:String((g[i]&&g[i].cap)??ESEMPIO.galleria[i].cap),fit:g[i]&&'fit' in g[i]?!!g[i].fit:ESEMPIO.galleria[i].fit}));
-  if(!['50% 20%','50% 50%','50% 80%'].includes(s.fotoPos))s.fotoPos='50% 50%';
+  const g=Array.isArray(s.galleria)?s.galleria:[];s.galleria=[0,1,2].map(i=>({src:okImg(g[i]&&g[i].src),cap:String((g[i]&&g[i].cap)??ESEMPIO.galleria[i].cap),fit:g[i]&&'fit' in g[i]?!!g[i].fit:ESEMPIO.galleria[i].fit,pos:okPos(g[i]&&g[i].pos),zoom:okZoom(g[i]&&g[i].zoom)}));
+  s.fotoPos=okPos(s.fotoPos);s.fotoZoom=okZoom(s.fotoZoom);
   s.foto=okImg(s.foto);s.logo=okImg(s.logo);
   let lay=Array.isArray(s.layout)?s.layout.filter(b=>b&&BLOCKS[b.id]):[];
   for(const d of LAYOUT)if(!lay.some(b=>b.id===d.id)){const ci=lay.findIndex(b=>b.id==='composizione'),ki=lay.findIndex(b=>b.id==='capitale'),vi=Math.max(ci,ki);if(d.id==='comparabili'&&ci>=0)lay.splice(ci+1,0,{...clone(d),p:lay[ci].p});else if(d.id==='versamenti'&&vi>=0)lay.splice(vi+1,0,{...clone(d),p:lay[vi].p});else lay.push(clone(d))}
@@ -1392,7 +1404,7 @@ const fontLoaded=new Set(['Noto Serif','Inter']);
 function loadFont(n){if(fontLoaded.has(n)||!FONTS[n])return;fontLoaded.add(n);const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+FONTS[n].q+'&display=swap';
   l.onload=()=>{document.fonts.ready.then(()=>later())};document.head.appendChild(l)}
 const R={
-  foto(){return S.foto?`<div class="cover" style="background-image:url('${imgURL(S.foto)}');background-position:${esc(S.fotoPos)}"></div>${S.fotoCap?`<div class="cap">${esc(S.fotoCap)}</div>`:''}`:{ph:`<div class="cover phbox" data-pick="cover">Tocca qui o trascina la foto di copertina.<br>Senza foto, nel PDF questo spazio resta vuoto.</div>`}},
+  foto(){return S.foto?`<div class="cover" ${fotoAttr('cover',0)} style="background-image:url('${imgURL(S.foto)}');background-position:${esc(S.fotoPos)}"></div>${S.fotoCap?`<div class="cap">${esc(S.fotoCap)}</div>`:''}`:{ph:`<div class="cover phbox" data-pick="cover">Tocca qui o trascina la foto di copertina.<br>Senza foto, nel PDF questo spazio resta vuoto.</div>`}},
   hero(){return`<div class="hero">${S.claim?`<div class="eyebrow">${esc(S.claim)}</div>`:''}<h2 class="t1">${esc(S.titolo)}</h2>${S.sottotitolo?`<div class="t2">${esc(S.sottotitolo)}</div>`:''}${S.descr?`<p class="lead">${esc(S.descr)}</p>`:''}</div>`},
   dati(c){const d=datiEvidenza(c).slice(0,8);
     return d.length?`<dl class="dati" style="--n:${Math.min(4,d.length)}">${d.map(x=>`<div><dt>${esc(x.l)}</dt><dd>${esc(x.v)}</dd></div>`).join('')}</dl>`:''},
@@ -1459,7 +1471,7 @@ const R={
   grafB(c){return`${K('grafBTit')}<div class="gr">${GR.prezzi(Object.assign(gdati(c),{larghezza:W_FULL,vis:visB(),txt:txtB()}))}</div>`},
   grafC(c,v,w){const d=gdati(c);return d.voci.length?`${K('capTitolo')}<div class="gr">${GR.capitale(Object.assign(d,{larghezza:w==='half'?W_HALF:W_FULL}))}</div>`:''},
   comparabili(c,v,w){return cmpHTML(c,w)},
-  galleria(){const g=S.galleria.filter(x=>x.src);if(!g.length)return{ph:`${K('galTitolo')}<div class="gal" style="--n:3">${S.galleria.map((x,i)=>`<div><div class="gi phbox" data-pick="gal" data-i="${i}">+ ${esc(x.cap||'Foto')}</div></div>`).join('')}</div>`};const big=S.opt.galGrande;return g.length?`${K('galTitolo')}<div class="gal${big?' big':''}" style="--n:${g.length===1?2:g.length}">${g.map((x,i)=>`<div class="${big&&i===0&&g.length%2?'wide':''}"><div class="gi${x.fit?' fit':''}" style="background-image:url('${imgURL(x.src)}')"></div>${x.cap?`<div class="cap">${esc(x.cap)}</div>`:''}</div>`).join('')}</div>`:''},
+  galleria(){const g=S.galleria.filter(x=>x.src);if(!g.length)return{ph:`${K('galTitolo')}<div class="gal" style="--n:3">${S.galleria.map((x,i)=>`<div><div class="gi phbox" data-pick="gal" data-i="${i}">+ ${esc(x.cap||'Foto')}</div></div>`).join('')}</div>`};const big=S.opt.galGrande,gi=S.galleria.map((x,j)=>j).filter(j=>S.galleria[j].src);return g.length?`${K('galTitolo')}<div class="gal${big?' big':''}" style="--n:${g.length===1?2:g.length}">${g.map((x,i)=>`<div class="${big&&i===0&&g.length%2?'wide':''}"><div class="gi${x.fit?' fit':''}" ${x.fit?'':fotoAttr('gal',gi[i])} style="background-image:url('${imgURL(x.src)}')${x.fit?'':`;background-position:${esc(x.pos)}`}"></div>${x.cap?`<div class="cap">${esc(x.cap)}</div>`:''}</div>`).join('')}</div>`:''},
   contatti(){const k=S.contatti;if(!k.nome&&!k.tel&&!k.email)return'';return`${K('contTitolo')}<div class="cont">${k.nome?`<div class="who">${esc(k.nome)}${k.ruolo?`<small>${esc(k.ruolo)}</small>`:''}</div>`:''}${k.tel?`<div>Tel. ${esc(k.tel)}</div>`:''}${k.email?`<div>${esc(k.email)}</div>`:''}</div>`},
   verifiche(){const it=S.verifiche.filter(x=>x.l);if(!it.length&&!S.documenti)return'';const lab={fatto:'Fatto','in corso':'In corso','da fare':'Da fare'};
     return`${K('verTitolo')}<div class="ver">${it.map(x=>`<div><span class="pill ${x.s==='fatto'?'ok':x.s==='in corso'?'wip':''}">${lab[x.s]||'Da fare'}</span>${esc(x.l)}</div>`).join('')}</div>${S.documenti?`<p class="note" style="margin-top:8px"><b>${esc(T('verDoc'))}:</b> ${esc(S.documenti)}</p>`:''}`},
@@ -1545,7 +1557,7 @@ function render(){
   $('stage').querySelectorAll('.page').forEach((pg,i)=>{const b=pg.querySelector('.pg-body');if(b.scrollHeight>b.clientHeight+2){over.push(+pg.dataset.p);pg.classList.add('over');
     pg.insertAdjacentHTML('beforeend','<div class="over-flag ph-only">Questa pagina è troppo piena e il fondo non si vede. Sposta un modulo nell’altra pagina o accorcia un testo.</div>')}});
   if(qpId)$('stage').querySelectorAll(`.blk[data-b="${qpId}"]`).forEach(x=>x.classList.add('sel'));
-  fit();checks(c,over);summary(c,over,pages.length);if(VISTA==='web')renderWeb(c,v,pv);
+  fit();$('stage').querySelectorAll('[data-ph]').forEach(inquadra);checks(c,over);summary(c,over,pages.length);if(VISTA==='web')renderWeb(c,v,pv);
   for(const el of document.querySelectorAll('[data-cmp]')){const r=S.comparabili[+el.dataset.cmp];if(r)el.value=num(r.mq)>0?fmtIn(Math.round(num(r.prezzo)/num(r.mq))):''}
   for(const el of document.querySelectorAll('[data-val]')){const r=S.composizione[+el.dataset.val];if(r)el.textContent=eur(c.val(r))}
   $('totC').textContent=`Prezzo di rivendita: ${eur(c.base)}`+(c.mqTot?` · ${mq(c.mqTot)} in tutto, di cui ${mq(c.mqCop)} coperti`+(c.mqCop?` · ${eur(c.base/c.mqCop)} per m² coperto`:''):'');
@@ -1706,6 +1718,7 @@ const onEdChange=e=>{const t=e.target;
 $('ed').addEventListener('input',onEdInput);$('ed').addEventListener('change',onEdChange);$('qp').addEventListener('input',onEdInput);$('qp').addEventListener('change',onEdChange);
 $('ed').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.gbPreset){applicaPreset(d.gbPreset);return}
+  if(d.fpre){S.fotoPos=okPos(d.fpre);all();status('Inquadratura della copertina cambiata.');return}
   if(d.del){const[a,i]=d.del.split('.');S[a].splice(+i,1)}
   else if(d.tipo){const p=TIPI[+d.tipo];S.composizione.push({l:p.l,mq:0,pm:p.pm,corpo:p.corpo||0,cop:p.cop})}
   else if(d.costo){const n=COSTI[+d.costo];let v=0;if(/imprevisti/i.test(n))v=Math.round(lavori()*.1);S.capitale.push({l:n.replace(' 10%',''),v})}
@@ -1722,6 +1735,41 @@ $('mods').addEventListener('click',e=>{if(e.target.id==='bAddPg'){S.pagine=Math.
 $('bLayout').onclick=()=>{S.pagine=2;S.layout=clone(LAYOUT);S.opt.galGrande=false;all();status('Impaginazione a 2 pagine.')};
 $('bLayout3').onclick=()=>{S.pagine=3;S.layout=clone(LAYOUT3);S.opt.galGrande=true;all();status('Impaginazione a 3 pagine: grafici accesi e foto grandi a pagina 3.')};
 
+/* ---------- inquadratura delle foto: trascinare per spostare, zoom da 1 a 3 ---------- */
+const NAT=new Map();
+function natSize(u){if(!u)return null;const n=NAT.get(u);if(n)return n.w?n:null;const im=new Image();NAT.set(u,{});im.onload=()=>{NAT.set(u,{w:im.naturalWidth,h:im.naturalHeight});document.querySelectorAll('[data-ph]').forEach(e=>{if(e.dataset.u===u)inquadra(e)})};im.src=u;return null}
+const fotoDi=(k,i)=>k==='cover'?{pos:S.fotoPos,zoom:S.fotoZoom,src:S.foto}:S.galleria[+i]||{};
+function fotoAttr(k,i){const f=fotoDi(k,i),u=imgURL(f.src);return`data-ph="${k}" data-i="${+i||0}" data-u="${esc(u)}" data-z="${okZoom(f.zoom)}"`}
+/* zoom 1 = copre la cornice (background-size: cover); oltre, la foto cresce dal lato che la fa coprire */
+function inquadra(el){const z=+el.dataset.z||1,n=natSize(el.dataset.u);if(z<=1.001||!n){el.style.backgroundSize='';return}
+  const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h){el.style.backgroundSize='';return}
+  el.style.backgroundSize=n.w/n.h>w/h?`auto ${(z*100).toFixed(1)}%`:`${(z*100).toFixed(1)}% auto`}
+const sel=(k,i)=>`[data-ph="${k}"][data-i="${+i||0}"]`;
+function fotoSet(k,i,pos,zoom){const f=k==='cover'?null:S.galleria[+i];
+  if(pos!=null){if(f)f.pos=pos;else S.fotoPos=pos}if(zoom!=null){if(f)f.zoom=zoom;else S.fotoZoom=zoom}
+  for(const e of document.querySelectorAll(sel(k,i))){if(pos!=null)e.style.backgroundPosition=pos;if(zoom!=null){e.dataset.z=zoom;inquadra(e)}}
+  for(const e of document.querySelectorAll(`[data-fz="${k}"][data-fi="${+i||0}"]`))if(zoom!=null&&document.activeElement!==e)e.value=zoom}
+function qFoto(k,i){const f=fotoDi(k,i),u=imgURL(f.src),st=$('stage').querySelector(sel(k,i)),ar=st&&st.offsetWidth&&st.offsetHeight?(st.offsetWidth/st.offsetHeight).toFixed(3):(k==='cover'?'3.25':'1.333');
+  const nome=k==='cover'?'Foto di copertina':(S.galleria[+i].cap||'Foto '+(+i+1));
+  return`<h4 class="rgh">Inquadratura · ${esc(nome)}</h4><div class="qframe" ${fotoAttr(k,i)} style="aspect-ratio:${ar};background-image:url('${u}');background-position:${esc(f.pos||'50% 50%')}" title="Trascina per spostare la foto"></div>
+  <div class="qz"><span>Zoom</span><input type="range" min="1" max="3" step="0.05" value="${okZoom(f.zoom)}" data-fz="${k}" data-fi="${+i||0}" aria-label="Zoom: ${esc(nome)}"><button type="button" data-fcen="${k}" data-fi="${+i||0}">Centra</button></div>`}
+let fd=null,fdMosso=false;
+document.addEventListener('pointerdown',e=>{if(MODE==='view'||e.button>0)return;const el=e.target.closest('[data-ph]');if(!el)return;
+  const q=el.classList.contains('qframe');if(!q&&!el.closest('#stage'))return;if(!q&&e.pointerType==='touch')return;
+  const n=natSize(el.dataset.u),w=el.offsetWidth,h=el.offsetHeight;if(!n||!w||!h)return;e.preventDefault();
+  const r=el.getBoundingClientRect(),k=r.width/w,z=+el.dataset.z||1,sc=Math.max(w/n.w,h/n.h)*z,ox=(n.w*sc-w)*k,oy=(n.h*sc-h)*k;
+  const [px,py]=okPos(fotoDi(el.dataset.ph,el.dataset.i).pos).split(' ').map(parseFloat);
+  fd={el,k:el.dataset.ph,i:el.dataset.i,x0:e.clientX,y0:e.clientY,px,py,ox,oy,mosso:false};try{el.setPointerCapture(e.pointerId)}catch(x){}el.classList.add('drag')});
+document.addEventListener('pointermove',e=>{if(!fd)return;const dx=e.clientX-fd.x0,dy=e.clientY-fd.y0;if(!fd.mosso&&Math.hypot(dx,dy)<4)return;fd.mosso=true;
+  const cl=v=>Math.min(100,Math.max(0,v)),x=fd.ox>0.5?cl(fd.px-dx/fd.ox*100):fd.px,y=fd.oy>0.5?cl(fd.py-dy/fd.oy*100):fd.py;
+  fotoSet(fd.k,fd.i,`${+x.toFixed(1)}% ${+y.toFixed(1)}%`,null)});
+const fineFd=()=>{if(!fd)return;fd.el.classList.remove('drag');if(fd.mosso){fdMosso=true;setTimeout(()=>{fdMosso=false},60);save()}fd=null};
+document.addEventListener('pointerup',fineFd);document.addEventListener('pointercancel',fineFd);
+/* dopo un trascinamento il clic non apre il pannello */
+$('stage').addEventListener('click',e=>{if(fdMosso){e.stopImmediatePropagation();e.preventDefault();fdMosso=false}},true);
+$('qp').addEventListener('input',e=>{const t=e.target;if(t.dataset.fz==null)return;fotoSet(t.dataset.fz,t.dataset.fi,null,okZoom(t.value));save()});
+$('qp').addEventListener('click',e=>{const b=e.target.closest('[data-fcen]');if(!b)return;fotoSet(b.dataset.fcen,b.dataset.fi,'50% 50%',1);
+  for(const x of document.querySelectorAll(`[data-fz="${b.dataset.fcen}"][data-fi="${b.dataset.fi}"]`))x.value=1;save();status('Foto al centro, senza zoom.')});
 /* ---------- immagini ---------- */
 let pickTarget=null;
 function readImg(file,maxW,png){return new Promise((res,rej)=>{
@@ -1732,7 +1780,7 @@ function readImg(file,maxW,png){return new Promise((res,rej)=>{
     const g=cv.getContext('2d');if(!png){g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height)}g.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
     res(cv.toDataURL(png?'image/png':'image/jpeg',.84))};
   img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('lettura'))};img.src=url})}
-function setImg(kind,i,src){if(kind==='cover')S.foto=src;else if(kind==='logo')S.logo=src;else S.galleria[i].src=src;all();
+function setImg(kind,i,src){if(kind==='cover'){S.foto=src;S.fotoPos='50% 50%';S.fotoZoom=1}else if(kind==='logo')S.logo=src;else{S.galleria[i].src=src;S.galleria[i].pos='50% 50%';S.galleria[i].zoom=1}all();
   status(src?(kind==='logo'?'Logo inserito.':'Foto inserita.'):'Immagine rimossa.')}
 async function putFiles(files,target){
   files=[...files].filter(f=>/^image\//.test(f.type));if(!files.length){status('Nessuna immagine trovata: usa JPG, PNG o WebP.');return}
@@ -1760,12 +1808,14 @@ function qpHTML(id){const g=TESTI.find(x=>x[0]===id),vis=i=>`<h4 class="rgh">${e
   if(FMT_MODS.includes(id))h+=`<label class="f">Importi di questo riquadro</label><select data-fmt="${id}"></select>`;
   if(id==='grafB')h+=`<h4 class="rgh">Impostazioni pronte</h4>${presetHTML()}`+vis(0);
   if(id==='scenari')h+=vis(1)+vis(2);
+  if(id==='foto'&&S.foto)h+=qFoto('cover',0);
+  if(id==='galleria')S.galleria.forEach((g,j)=>{if(g.src&&!g.fit)h+=qFoto('gal',j)});
   if(id==='investitore')h+=`<div class="vis" style="margin-top:10px"><label class="chk"><input type="checkbox" data-o="annuo" ${S.opt.annuo?'checked':''}> Rendimento anche su base annua</label><label class="chk"><input type="checkbox" data-o="invNota" ${S.opt.invNota?'checked':''}> Nota sotto il rendimento (capitale che torna e pareggio)</label></div>`;
   if(g)h+=`<h4 class="rgh">Scritte</h4><p class="hint" style="margin:0 0 4px">Vuoto = scritta originale (in grigio). Le parole tra graffe diventano numeri.${g[2].some(r=>r[2])?' A destra: importo esatto, arrotondato o in k, riga per riga.':''}</p>${g[2].map(rigaTesto).join('')}`;
   else if(id!=='pagina')h+=`<p class="hint" style="margin-top:10px">Le scritte di questo riquadro si cambiano in “${esc(DATI_SEC[id]||'Immobile e testi principali')}”.</p>`;
   h+=`<div class="acts">${DATI_SEC[id]?`<button type="button" data-qp-sez="${esc(DATI_SEC[id])}">Vai a “${esc(DATI_SEC[id])}”</button>`:''}${id!=='pagina'?`<button type="button" data-qp-off="${id}">Togli dalla scheda</button>`:''}</div>`;
   return h}
-function apriQp(id,ev){const q=$('qp');qpId=id;q.innerHTML=qpHTML(id);fmtSel();q.hidden=false;
+function apriQp(id,ev){const q=$('qp');qpId=id;q.innerHTML=qpHTML(id);fmtSel();q.hidden=false;q.querySelectorAll('[data-ph]').forEach(inquadra);
   $('stage').querySelectorAll('.blk.sel').forEach(x=>x.classList.remove('sel'));$('stage').querySelectorAll(`.blk[data-b="${id}"]`).forEach(x=>x.classList.add('sel'));
   if(innerWidth>760){const w=q.offsetWidth,h=q.offsetHeight,vr=$('view').getBoundingClientRect(),top=$('bar').offsetHeight+12;let x,y;
     if(vr.left>w+24){x=vr.left-w-12;y=top}else{x=ev.clientX+14;if(x+w>innerWidth-12)x=Math.max(12,ev.clientX-w-14);y=ev.clientY-60}
@@ -1815,12 +1865,12 @@ function renderWeb(c,v,pv){const w=$('web');w.setAttribute('style',pv);
   const foto=S.foto?imgURL(S.foto):'';const neg=c.utile<0;
   const fI=fmtDi('investitore'),stats=conFmt('investitore',()=>[ON('invRiceve')&&['main',eurR('invRiceve',c.rientro),c.rientro,T('invRiceve'),fmtR('invRiceve')],ON('invInveste')&&['',eurR('invInveste',c.scomputo>0?c.versa:c.cap),c.scomputo>0?c.versa:c.cap,T(c.scomputo>0?'invVersa':'invInveste'),fmtR('invInveste')],
     ON('invGuadagno')&&['acc',(neg?'':'+ ')+eurR('invGuadagno',c.qi),c.qi,T('invGuadagno'),fmtR('invGuadagno')],ON('invRend')&&['acc',pct(c.rendInv),null,fill(T('invRend'),vars(c))]].filter(Boolean));
-  const gal=[...(S.foto?[{src:S.foto,cap:S.fotoCap}]:[]),...S.galleria.filter(g=>g.src)];
+  const gal=[...(S.foto?[{src:S.foto,cap:S.fotoCap,k:'cover',j:0,pos:S.fotoPos}]:[]),...S.galleria.map((g,j)=>({...g,k:'gal',j})).filter(g=>g.src)];
   const dati=datiEvidenza(c);
   const sez=[];
   sez.push(`<section class="w-sec rv"><div class="k">${esc(S.claim||'La casa')}</div><h2>${esc(S.titolo)}</h2>${S.descr?`<p class="w-lead">${esc(S.descr)}</p>`:''}
     ${dati.length?`<div class="w-chips">${dati.map(d=>`<div class="w-chip"><small>${esc(d.l)}</small>${esc(d.v)}</div>`).join('')}</div>`:''}
-    ${gal.length?`<div class="w-gal">${gal.map(g=>`<figure><div class="im${g.fit?' fit':''}" style="background-image:url('${imgURL(g.src)}')"></div>${g.cap?`<figcaption>${esc(g.cap)}</figcaption>`:''}</figure>`).join('')}</div>`:''}</section>`);
+    ${gal.length?`<div class="w-gal">${gal.map(g=>`<figure><div class="im${g.fit?' fit':''}" ${g.fit?'':fotoAttr(g.k,g.j)} style="background-image:url('${imgURL(g.src)}')${g.fit?'':`;background-position:${esc(g.pos)}`}"></div>${g.cap?`<figcaption>${esc(g.cap)}</figcaption>`:''}</figure>`).join('')}</div>`:''}</section>`);
   sez.push(`<section class="w-sec rv"><h2>${esc(T('opTitolo'))}</h2><div class="w-card" style="max-width:560px">${conFmt('operazione',()=>R.operazione(c)).replace(/^<div class="opbox"><div class="k plain">[^<]*<\/div>/,'<div>')}</div>
     <div class="w-chart" style="margin-top:28px">${K('grafBTit')}${conFmt('grafB',()=>GR.prezzi(Object.assign(gdati(c),{larghezza:Math.max(640,Math.round(W)),vis:visB(),txt:txtB()})))}</div></section>`);
   if(S.perche.some(x=>x.l||x.v))sez.push(`<section class="w-sec rv"><h2>${esc(T('percheTitolo'))}</h2><div class="w-why">${S.perche.filter(x=>x.l||x.v).map(x=>`<div><b>${esc(x.l)}</b><span>${esc(x.v)}</span></div>`).join('')}</div></section>`);
@@ -1829,13 +1879,13 @@ function renderWeb(c,v,pv){const w=$('web');w.setAttribute('style',pv);
   sez.push(`<section class="w-sec w-det rv"><h2>${esc(T('p2Titolo'))}</h2>${S.intro2?`<p class="w-lead">${esc(S.intro2)}</p>`:''}${det.map(([t,h])=>`<details><summary>${esc(t)}</summary><div class="in">${h}</div></details>`).join('')}</section>`);
   const k=S.contatti;
   sez.push(`<section class="w-sec w-cta rv"><div><h2>Ti interessa?</h2><div class="ct">${[k.nome,k.tel,k.email].filter(Boolean).map(esc).join(' · ')||esc(S.footer)}</div></div><button type="button" class="btn" id="wPdf">Scarica la scheda in PDF</button></section>`);
-  w.innerHTML=`<header class="w-hero${foto?'':' noimg'}">${foto?`<div class="bg" style="background-image:url('${foto}');background-position:${esc(S.fotoPos)}"></div>`:''}
+  w.innerHTML=`<header class="w-hero${foto?'':' noimg'}">${foto?`<div class="bg" ${fotoAttr('cover',0)} style="background-image:url('${foto}');background-position:${esc(S.fotoPos)}"></div>`:''}
     <div class="w-top">${lg?`<img src="${lg}" alt="${esc(S.brand)}">`:`<div class="bn">${esc(S.brand)}</div>`}<span class="tag">${esc(T('p1Etichetta'))}</span></div>
     <div class="w-hc"><div class="eb">${esc(S.claim)}</div><h1>${esc(S.nome||S.titolo)}</h1>${S.sottotitolo?`<div class="w-st">${esc(S.sottotitolo)}</div>`:''}${S.destinatario?`<div class="to">${esc(T('destLabel'))} ${esc(S.destinatario)}</div>`:''}</div></header>
     ${stats.length?`<div class="w-stats rv">${stats.map(([cl,txt,n,l,f])=>`<div class="w-stat ${cl}"><b ${n!=null&&n>0?`data-n="${Math.round(n)}" data-f="${f||fI}"`:''}>${txt}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
     ${sez.join('')}
     <div class="w-foot">${S.opt.logoSoc&&LOGHI.riquality?`<img src="${LOGHI.riquality}" alt="">`:''}${esc(S.nota)} ${esc(S.nota2)}</div>`;
-  $('wPdf').onclick=doPdf;
+  $('wPdf').onclick=doPdf;w.querySelectorAll('[data-ph]').forEach(inquadra);
   const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!red&&MODE==='view'&&!webFatto&&'IntersectionObserver' in window){webFatto=true;w.classList.add('anim');if(webOss)webOss.disconnect();
     webOss=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');webOss.unobserve(e.target);
@@ -1876,7 +1926,7 @@ const need=(...g)=>g.every(n=>window[n]);
 
 async function snap(only){
   const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px';
-  box.innerHTML=$('stage').innerHTML;box.querySelectorAll('.ph-only').forEach(x=>x.remove());box.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));document.body.appendChild(box);
+  box.innerHTML=$('stage').innerHTML;box.querySelectorAll('.ph-only').forEach(x=>x.remove());box.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));document.body.appendChild(box);box.querySelectorAll('[data-ph]').forEach(inquadra);
   try{
     await document.fonts.ready;
     await Promise.all([...box.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
@@ -2082,7 +2132,7 @@ if(MODE==='view'){document.body.classList.add('viewer');$('wrap').dataset.tab='p
 function vistaInvestitore(){if(MODE!=='view')return;const v=S.opt.vistaLink==='web'?'web':'a4';$('vMode').hidden=v!=='web';setVista(v)}
 const SITO='https://antoniodenuccio1995-a11y.github.io/disalento.schedeint/';
 /* versione dello strumento: se sul sito ce n'è una più nuova (GitHub tiene in memoria la pagina fino a 10 minuti) compare l'avviso con "Aggiorna" */
-const VERSIONE='2026-12-28.3';let verNo=false;
+const VERSIONE='2026-12-28.4';let verNo=false;
 async function controllaVersione(){if(!online()||verNo||MODE==='view'||document.hidden)return;
   try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const VERSIONE='([^']+)'/.exec(await r.text());if(m&&m[1]!==VERSIONE)$('nuovaVer').hidden=false}catch(e){}}
 $('bNuovaVer').onclick=async()=>{$('bNuovaVer').disabled=true;try{if(dirty)await salvaCloud()}catch(e){}location.reload()};
