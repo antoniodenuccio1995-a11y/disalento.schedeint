@@ -112,6 +112,7 @@ textarea{min-height:72px;resize:vertical;line-height:1.45}
 .row.pp{grid-template-columns:minmax(0,130px) minmax(0,1fr) 42px}
 .row.pagr{grid-template-columns:auto minmax(0,1fr)}
 .row.pagr select{min-height:38px;font-size:14px;padding:4px 8px}
+@media (max-width:420px){.row.pagr{grid-template-columns:1fr}}
 input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--accent)}
 .x{min-height:42px;width:42px;padding:0;font-size:20px;line-height:1;color:var(--mute)}
 .add{margin-top:10px;width:100%}
@@ -512,6 +513,9 @@ table.tb tr.gh td.v{font-size:10px;letter-spacing:0;color:var(--p-ink)}
 table.tb tr:first-child.gh td{padding-top:2px}
 table.tb tr.gh.vd td{padding-top:8px}
 table.tb tr.gh.uno td{border-bottom:0}
+table.tb tr.gh.uno .v1,table.tb tr.gh.uno small{border-left:2px solid var(--f3);padding-left:9px}
+table.tb tr.gh.uno .v1{padding-top:3px}table.tb tr.gh.uno small{padding-bottom:2px}
+table.tb tr.gh .vn{display:block;text-transform:none;letter-spacing:0;font-weight:400;font-style:italic;font-size:9.5px;color:var(--p-mute);margin-top:2px}
 table.tb tr.gh.uno .v1{display:block;text-transform:none;letter-spacing:0;font-size:10.8px;font-weight:400;color:var(--p-ink);margin:2px 0 0 22px}
 table.tb tr.gh.uno small{display:block;text-transform:none;letter-spacing:0;font-weight:400;font-style:italic;margin:1px 0 0 22px}
 table.tb.cap{--f1:var(--p-sage);--f2:var(--p-terra);--f3:var(--p-grey)}
@@ -777,6 +781,7 @@ table.sc tr.sep td{border-top:1px solid var(--p-rule)}
     <div class="web" id="web" hidden></div>
   </main>
   <div class="qp" id="qp" hidden role="dialog" aria-label="Modifica il riquadro"></div>
+  <div class="newver" id="pdfWarn" hidden role="alertdialog" aria-labelledby="pdfWarnT"><span id="pdfWarnT"></span><button type="button" class="main" id="pdfFix">Sistemo l’impaginazione</button><button type="button" id="pdfOk">Scarica così</button></div>
   <div class="newver" id="nuovaVer" hidden role="status"><span>È disponibile una versione nuova dello strumento.</span><button type="button" class="main" id="bNuovaVer">Aggiorna</button><button type="button" id="bNuovaNo" aria-label="Più tardi">×</button></div>
 </div>
 
@@ -802,8 +807,9 @@ const L={
   capTitolo:'Dove va il capitale',capTotale:'Capitale totale',capGia:'Costi già sostenuti',capDa:'Costi da sostenere',capSub:'Totale',
   capVersa:'L’investitore versa',capScomputo:'Scomputati dal suo credito',capTagScomputo:'scomputato dal credito',capVendita:'Alla vendita',capVenditaPct:'{pct}%',capVenditaNota:'Si pagano dal ricavato, prima di dividere l’utile.',capTagGia:'già sostenuto',
   verTitolo2:'Quanto versa l’investitore',verCap:'Capitale complessivo',verGia:'Già sostenuti',verDa:'Da sostenere',verScomp:'Scomputati dal suo credito',verVersa:'Da versare',
+  verFraseGia:'{gia} di spese sono già state sostenute: l’investitore le copre con il suo versamento di {versa}.',
   verFrase:'{scomputati}: si scomputano dal credito che l’investitore ha con {soc}. {versati}: li versa l’investitore.',
-  invVersa:'Da versare',invScomputo:'su {cap} di capitale: {scomputo} si scomputano dal suo credito',
+  invVersa:'Da versare',invScomputo:'su {cap}: {scomputo} dal suo credito',
   compTitolo:'Come stimiamo il prezzo',compTotale:'Prezzo di vendita stimato',compVoce:'Voce',compSup:'Superficie',compPm:'€/m²',compVal:'Valore',compCorpo:'a corpo',
   ripTitolo:'Come si divide una vendita a {prezzo}',
   rip1:'Si pagano i costi di vendita: {cv}.',rip2:'L’investitore riprende il capitale: {cap}.',
@@ -926,7 +932,7 @@ function normalize(o){
   {const f0=s.fmt&&typeof s.fmt==='object'?s.fmt:{};s.fmt={};const FR=['opRivendita','opCapitale','opCosti','opUtile','opPareggio','invRiceve','invInveste','invGuadagno'];for(const k in f0)if((k==='_'||BLOCKS[k]||FR.includes(k))&&['eur','tondo','k'].includes(f0[k]))s.fmt[k]=f0[k]}
   {const ok=new Set(['opTitolo','opRivendita','opCapitale','opCosti','opUtile','opRend','opDurata','opPareggio','invTitolo','invRiceve','invInveste','invGuadagno','invGuadagnoNota','invRend',
     'gbPar','gbPru','gbPrev','gbFav','gbRiceve','gbPct','gbFascia','gbLeg','scPru','scPrev','scFav','scPar','scLav','scRit','scPrezzo','scUtile','scInv','scRend','scNota',
-    'percheTitolo','capTitolo','compTitolo','ripTitolo','grafATit','grafBTit','scenTitolo','galTitolo','verTitolo','contTitolo','invScomputo','verTitolo2','verCap','verGia','verDa','verScomp','verVersa','verFrase','capVendita','capVenditaNota']),l0=s.lab||{},o0=s.off||{};s.lab={};s.off={};
+    'percheTitolo','capTitolo','compTitolo','ripTitolo','grafATit','grafBTit','scenTitolo','galTitolo','verTitolo','contTitolo','invScomputo','verTitolo2','verCap','verGia','verDa','verScomp','verVersa','verFrase','verFraseGia','capVendita','capVenditaNota']),l0=s.lab||{},o0=s.off||{};s.lab={};s.off={};
    for(const k in l0)if(k in L&&typeof l0[k]==='string')s.lab[k]=l0[k].slice(0,240);for(const k in o0)if(ok.has(k)&&o0[k]===true)s.off[k]=true}
   const FN=['Noto Serif','Playfair Display','Cormorant Garamond','Lora','Libre Baskerville','DM Serif Display','Inter','Lato','Montserrat','Source Sans 3','Nunito Sans','Open Sans'],uf=s.font||{};
   s.font={titoli:FN.includes(uf.titoli)?uf.titoli:'Noto Serif',testo:FN.includes(uf.testo)?uf.testo:'Inter'};
@@ -1424,12 +1430,13 @@ const R={
     ${neg?`<p class="fine">${fill(T('perditaMsg'),v)}</p>`:S.opt.invNota?`<p class="fine">${esc(T('invPrimo'))} ${fill(T('invPareggio'),v)}</p>`:''}</div>`},
   versamenti(c,v){if(!(c.scomputo>0||c.gia>0))return'';
     const nomi=f=>{const n=S.capitale.filter(r=>num(r.v)>0&&f(r)).map(r=>String(r.l||'').trim()).filter(Boolean).map((t,i)=>i?t.charAt(0).toLowerCase()+t.slice(1):t);return n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n[0]||''};
-    const cel=[['verCap',c.cap,''],c.gia>0&&['verGia',c.gia,'c1'],c.gia>0&&c.da>0&&['verDa',c.da,'c2'],c.scomputo>0&&['verScomp',c.scomputo,'c3'],['verVersa',c.versa,'acc']].filter(x=>x&&ON(x[0]));
+    const cel=[c.scomputo>0&&['verCap',c.cap,''],c.gia>0&&['verGia',c.gia,'c1'],c.gia>0&&c.da>0&&['verDa',c.da,'c2'],c.scomputo>0&&['verScomp',c.scomputo,'c3'],['verVersa',c.versa,'acc']].filter(x=>x&&ON(x[0]));
     const sc=nomi(r=>r.pag==='scomputa'),ve=nomi(r=>r.pag!=='scomputa');
     let frase='';if(c.scomputo>0&&ON('verFrase')&&sc){frase=esc(T('verFrase')).replace(/\{(\w+)\}/g,(m,k)=>k==='scomputati'?esc(sc):k==='versati'?esc(ve):k in v?esc(v[k]):m);if(!ve)frase=frase.split(/\.\s/)[0].replace(/\.?$/,'.')}
     /* fonti del capitale: una riga con il totale e la barra proporzionale (scomputato dal credito + da versare = capitale) */
     if(c.scomputo>0&&c.cap>0){const seg=(cl,k,n)=>n>0&&ON(k)?`<div class="${cl}" style="flex:${n} 1 0"><span>${esc(T(k))}</span><b>${eur(n)}</b></div>`:'';
       return`${K('verTitolo2')}<div class="vrow" role="img" aria-label="${esc(T('verCap'))} ${esc(eur(c.cap))}: ${esc(T('verScomp'))} ${esc(eur(c.scomputo))}, ${esc(T('verVersa'))} ${esc(eur(c.versa))}">${ON('verCap')?`<div class="vcap"><span>${esc(T('verCap'))}</span><b>${eur(c.cap)}</b></div>`:''}<div class="fonti">${seg('fs','verScomp',c.scomputo)}${seg('fv','verVersa',c.versa)}</div></div>${frase?`<p class="vfr">${frase}</p>`:''}`}
+    if(!frase&&c.scomputo===0&&c.gia>0&&ON('verFraseGia'))frase=fill(T('verFraseGia'),v);
     return`${K('verTitolo2')}<div class="vers" style="--n:${cel.length}">${cel.map(([k,n,cl])=>`<div class="${cl}"><span>${esc(T(k))}</span><b>${eur(n)}</b></div>`).join('')}</div>${frase?`<p class="vfr">${frase}</p>`:''}`},
   perche(){const p=S.perche.filter(x=>x.l||x.v);return p.length?`${K('percheTitolo')}<div class="why">${p.map(w=>`<div><b>${esc(w.l)}</b><span>${esc(w.v)}</span></div>`).join('')}</div>`:''},
   nota(){return S.nota?`<p class="note">${esc(S.nota)}</p>`:''},
@@ -1437,9 +1444,9 @@ const R={
   capitale(c,v){const coll=S.capitale.filter(r=>r.coll).reduce((a,r)=>a+num(r.v),0);
     /* fase di vendita: i costi che si pagano dal ricavato (provvigione dell'agenzia e altri), fuori dal capitale */
     const vendita=c=>{if(!ON('capVendita'))return'';const cv=S.costiVendita.filter(r=>r.on).map(r=>({l:r.l,pct:r.t==='pct'?num(r.v):null,e:r.t==='pct'?c.prezzo*num(r.v)/100:num(r.v)})).filter(r=>r.e>0);if(!cv.length)return'';
-      const pc=r=>r.pct!=null?esc(T('capVenditaPct').replace(/\{pct\}/g,fmtIn(r.pct))):'',ic=nf?`<i>${nf+1}</i>`:'<i>€</i>';
+      const pc=r=>r.pct!=null?esc(T('capVenditaPct').replace(/\{pct\}/g,fmtIn(r.pct))):'',ic=nf?`<i>${nf+1}</i>`:'';
       if(cv.length===1){const r=cv[0];return`<tr class="gh vd f3 uno"><td>${ic}${esc(T('capVendita'))}<span class="v1">${esc(r.l)}${r.pct!=null?` · ${pc(r)}`:''}</span>${ON('capVenditaNota')?`<small>${esc(T('capVenditaNota'))}</small>`:''}</td><td class="v">${eur(r.e)}</td></tr>`}
-      return`<tr class="gh vd f3"><td>${nf?`<i>${nf+1}</i>`:'<i>€</i>'}${esc(T('capVendita'))}</td><td class="v">${eur(c.cv)}</td></tr>${cv.map(r=>`<tr class="f3"><td>${esc(r.l)}${r.pct!=null?` <span class="vpc">· ${esc(T('capVenditaPct').replace(/\{pct\}/g,fmtIn(r.pct)))}</span>`:''}</td><td class="v">${eur(r.e)}</td></tr>`).join('')}${ON('capVenditaNota')?`<tr class="coll f3 nt"><td colspan="2">${esc(T('capVenditaNota'))}</td></tr>`:''}`};
+      return`<tr class="gh vd f3"><td>${ic}${esc(T('capVendita'))}${ON('capVenditaNota')?`<small class="vn">${esc(T('capVenditaNota'))}</small>`:''}</td><td class="v">${eur(c.cv)}</td></tr>${cv.map(r=>`<tr class="f3"><td>${esc(r.l)}${r.pct!=null?` <span class="vpc">· ${esc(T('capVenditaPct').replace(/\{pct\}/g,fmtIn(r.pct)))}</span>`:''}</td><td class="v">${eur(r.e)}</td></tr>`).join('')}`};
     const riga=(r,f)=>{const sm=[r.chi?esc(r.chi):'',r.coll?fill(T('capCollTag'),v):'',r.pag==='scomputa'?esc(T('capTagScomputo')):''].filter(Boolean).join(' · ');
       return`<tr${f?` class="${f}"`:''}><td>${esc(r.l)}${sm?`<small>${sm}</small>`:''}</td><td class="v">${eur(num(r.v))}</td></tr>`};
     const vis=S.capitale.filter(r=>num(r.v)!==0),gia=vis.filter(r=>r.sost),da=vis.filter(r=>!r.sost),due=gia.length&&da.length;
@@ -1455,7 +1462,7 @@ const R={
     return`${K('ripTitolo','',v)}
     <div class="sbar">${segs.filter(s=>s[0]>0).map(s=>{const w=s[0]/tot*100;return`<div style="width:${w}%;background:${s[1]};color:${s[1]===COL.riq?'#3D352D':'#fff'}" title="${s[2]}">${w>11?eur(s[0]):''}</div>`}).join('')}</div>
     <div class="steps">
-      <div class="st"><i style="background:${COL.costi}">1</i><p>${fillB(T('rip1'),v)}</p>${cvRows.length>1||(cvRows[0]&&cvRows[0].l)?`<ul>${cvRows.map(r=>`<li>${esc(r.l)}${r.t==='pct'?` · ${fmtIn(num(r.v))}% del prezzo`:''} · ${eur(r.t==='pct'?c.prezzo*num(r.v)/100:num(r.v))}</li>`).join('')}</ul>`:''}</div>
+      <div class="st"><i style="background:${COL.costi}">1</i><p>${fillB(T('rip1'),v)}</p>${!(ON('capVendita')&&S.layout.some(b=>b.id==='capitale'&&b.on))&&(cvRows.length>1||(cvRows[0]&&cvRows[0].l))?`<ul>${cvRows.map(r=>`<li>${esc(r.l)}${r.t==='pct'?` · ${fmtIn(num(r.v))}% del prezzo`:''} · ${eur(r.t==='pct'?c.prezzo*num(r.v)/100:num(r.v))}</li>`).join('')}</ul>`:''}</div>
       <div class="st"><i style="background:${COL.cap}">2</i><p>${fillB(T('rip2'),v)}</p></div>
       <div class="st"><i style="background:${COL.inv}">3</i>${neg?`<p class="neg">${fill(T('perditaMsg'),v)}</p>`:`<p>${fillB(T('rip3'),v)}</p><div class="split"><span><em style="background:${COL.inv}"></em>${esc(T('barInv'))}</span><span><em style="background:${COL.riq}"></em>${fill(T('barRiq'),v)}</span></div>`}</div>
     </div>`},
@@ -1509,7 +1516,7 @@ const TESTI=[
   ['grafB','Grafico: quanto riceve l’investitore',[['grafBTit',1],['gbTPar'],['gbTSotto'],['gbTPru'],['gbTPrev'],['gbTFav'],['gbTRiceve'],['gbTFascia'],['gbTLeg1'],['gbTLeg2'],['gbTAsse']]],
   ['scenari','Tabella degli scenari',[['scenTitolo',1],['scenScenario'],['scenPrezzo'],['scenUtile'],['scenInv'],['scenRend'],['scenPrudente'],['scenPrevisto'],['scenFavorevole'],['scenPareggio'],['scenLavori'],['scenRitardo'],['scenRitardoRend'],['scenSotto']]],
   ['ripartizione','Come si divide il ricavato',[['ripTitolo',1],['rip1'],['rip2'],['rip3'],['barCosti'],['barCapitale'],['barInv'],['barRiq']]],
-  ['versamenti','Riepilogo dei versamenti',[['verTitolo2',1],['verCap',1],['verGia',1],['verDa',1],['verScomp',1],['verVersa',1],['verFrase',1]]],
+  ['versamenti','Riepilogo dei versamenti',[['verTitolo2',1],['verCap',1],['verGia',1],['verDa',1],['verScomp',1],['verVersa',1],['verFrase',1],['verFraseGia',1]]],
   ['perche','Perché questa operazione',[['percheTitolo',1]]],
   ['intro','Titolo di pagina 2',[['p2Titolo']]],
   ['capitale','Dove va il capitale',[['capTitolo',1],['capGia'],['capDa'],['capTotale'],['capVersa'],['capScomputo'],['capTagScomputo'],['capVendita',1],['capVenditaPct'],['capVenditaNota',1],['capColl'],['capCollTag']]],
@@ -1538,7 +1545,7 @@ function head(p){const r=p===1?T('p1Etichetta'):p===2?T('p2Etichetta'):T('p3Etic
   <div class="r"><div class="lb">${esc(r)}</div><div class="nm">${esc(S.nome)}</div>${S.destinatario?`<div>${esc(T('destLabel'))} <span class="to">${esc(S.destinatario)}</span></div>`:''}${esc(S.data)}</div></div>`}
 
 /* ---------- disegno ---------- */
-let lastC,qpId=null;
+let lastC,qpId=null,lastOver=[];
 function render(){
   const c=calc(),v=vars(c);lastC=c;const pv=applyColors()+`;--gap:${S.gap}px`;
   const FULL=['grafA','grafB'];
@@ -1553,7 +1560,7 @@ function render(){
     const body=items.map(({b,h,w})=>{const ph=typeof h==='object',mt=[0,12,26,44][b.sp||0];return`<section class="blk ${w}${ph?' ph-only':''}" data-b="${b.id}"${mt?` style="margin-top:${mt}px"`:''}>${ph?h.ph:h}</section>`}).join('');
     if(vuota)return`<div class="page vuota ph-only" data-p="${p}" style="${pv}">${head(p)}<div class="pg-body">${body}<section class="blk full"><div class="phbox" style="height:260px">Pagina ${p} vuota: spostaci un modulo da “Moduli e impaginazione”. Le pagine vuote non vanno nel PDF.</div></section></div></div>`;
     return`<div class="page" data-p="${p}" style="${pv}">${head(i+1)}<div class="pg-body">${body}</div><div class="pf"><span>${S.opt.logoSoc&&LOGHI.riquality?`<img class="flogo" src="${LOGHI.riquality}" alt="${esc(S.societa)}">`:''}${esc(S.footer)}${S.data?' · '+esc(S.data):''}</span>${foot?`<span class="fc">${foot}</span>`:''}<span>Pagina ${i+1} di ${pages.length}</span></div>${S.opt.bozza?`<div class="wm"><span>${esc(T('bozza'))}</span></div>`:''}</div>`}).join('');
-  const over=[];
+  const over=[];lastOver=over;
   $('stage').querySelectorAll('.page').forEach((pg,i)=>{const b=pg.querySelector('.pg-body');if(b.scrollHeight>b.clientHeight+2){over.push(+pg.dataset.p);pg.classList.add('over');
     pg.insertAdjacentHTML('beforeend','<div class="over-flag ph-only">Questa pagina è troppo piena e il fondo non si vede. Sposta un modulo nell’altra pagina o accorcia un testo.</div>')}});
   if(qpId)$('stage').querySelectorAll(`.blk[data-b="${qpId}"]`).forEach(x=>x.classList.add('sel'));
@@ -1666,7 +1673,7 @@ function moveToPage(i,np){const b=S.layout.splice(i,1)[0],fw=np>b.p;b.p=np;
 function lists(){
   const Lx=(id,key,cols)=>{$(id).innerHTML=S[key].map((r,i)=>cols(r,i)).join('')};
   Lx('lDati','dati',(r,i)=>`<div class="row pp"><input aria-label="Etichetta" data-l="dati.${i}.l" value="${esc(r.l)}"><input aria-label="Valore" data-l="dati.${i}.v" value="${esc(r.v)}"><button class="x" type="button" data-del="dati.${i}" aria-label="Rimuovi">×</button></div>`);
-  Lx('lCap','capitale',(r,i)=>`<div class="comp"><div class="row" style="margin:0"><input aria-label="Voce" data-l="capitale.${i}.l" value="${esc(r.l)}"><input aria-label="Importo in euro" class="num" inputmode="decimal" data-l="capitale.${i}.v" data-n="1" value="${fmtIn(num(r.v))}"><button class="x" type="button" data-del="capitale.${i}" aria-label="Rimuovi">×</button></div><div class="row" style="grid-template-columns:minmax(0,1fr) auto auto"><input aria-label="Chi incassa" data-l="capitale.${i}.chi" value="${esc(r.chi||'')}" placeholder="Chi incassa (facoltativo)"><label class="cop" style="padding:0"><input type="checkbox" data-c="capitale.${i}.coll" ${r.coll?'checked':''}> collegata a noi</label><input type="color" aria-label="Colore nel grafico" data-l="capitale.${i}.col" value="${capCol(r,i)}" style="width:42px;min-height:36px;padding:2px"></div><div class="row pagr"><label class="cop" style="padding:0"><input type="checkbox" data-c="capitale.${i}.sost" ${r.sost?'checked':''}> già sostenuto</label><select aria-label="Come lo copre l’investitore" data-l="capitale.${i}.pag"><option value="versa" ${r.pag!=='scomputa'?'selected':''}>L’investitore lo versa</option><option value="scomputa" ${r.pag==='scomputa'?'selected':''}>Scomputato dal suo credito</option></select></div></div>`);
+  Lx('lCap','capitale',(r,i)=>`<div class="comp"><div class="row" style="margin:0"><input aria-label="Voce" data-l="capitale.${i}.l" value="${esc(r.l)}"><input aria-label="Importo in euro" class="num" inputmode="decimal" data-l="capitale.${i}.v" data-n="1" value="${fmtIn(num(r.v))}"><button class="x" type="button" data-del="capitale.${i}" aria-label="Rimuovi">×</button></div><div class="row" style="grid-template-columns:minmax(0,1fr) auto auto"><input aria-label="Chi incassa" data-l="capitale.${i}.chi" value="${esc(r.chi||'')}" placeholder="Chi incassa (facoltativo)"><label class="cop" style="padding:0"><input type="checkbox" data-c="capitale.${i}.coll" ${r.coll?'checked':''}> collegata a noi</label><input type="color" aria-label="Colore nel grafico" data-l="capitale.${i}.col" value="${capCol(r,i)}" style="width:42px;min-height:36px;padding:2px"></div><div class="row pagr"><label class="cop" style="padding:0"><input type="checkbox" data-c="capitale.${i}.sost" ${r.sost?'checked':''}> già sostenuto</label><select aria-label="Come lo copre l’investitore" data-l="capitale.${i}.pag"><option value="versa" ${r.pag!=='scomputa'?'selected':''}>L’investitore lo versa</option><option value="scomputa" ${r.pag==='scomputa'?'selected':''}>Scomputato dal credito</option></select></div></div>`);
   const cc=calc();
   Lx('lVen','composizione',(r,i)=>`<div class="comp"><div class="l1"><input aria-label="Tipologia" data-l="composizione.${i}.l" value="${esc(r.l)}"><button class="x" type="button" data-del="composizione.${i}" aria-label="Rimuovi">×</button></div><div class="l2"><div><label>m²</label><input class="num" inputmode="decimal" data-n="1" data-l="composizione.${i}.mq" value="${num(r.mq)?fmtIn(num(r.mq)):''}"></div><div><label>€/m²</label><input class="num" inputmode="decimal" data-n="1" data-l="composizione.${i}.pm" value="${num(r.pm)?fmtIn(num(r.pm)):''}"></div><div><label>€ a corpo</label><input class="num" inputmode="decimal" data-n="1" data-l="composizione.${i}.corpo" value="${num(r.corpo)?fmtIn(num(r.corpo)):''}"></div><label class="cop"><input type="checkbox" data-c="composizione.${i}.cop" ${r.cop?'checked':''}>coperta</label></div><div class="val" data-val="${i}">${eur(cc.val(r))}</div></div>`);
   $('chipsC').innerHTML=TIPI.map((t,i)=>`<button type="button" data-tipo="${i}">+ ${esc(t.l)}</button>`).join('');
@@ -1993,7 +2000,8 @@ const doZip=()=>run('Preparo PDF, Excel, dati e foto…',async()=>{if(!need('htm
   await offer(`${b} - scheda completa.zip`,await z.generateAsync({type:'blob',compression:'DEFLATE'}))});
 const doJpg=()=>run('Preparo l’immagine della pagina 1…',async()=>{if(!need('html2canvas'))throw new Error('libreria per le immagini non ancora caricata');await offer(base()+' - pagina 1.jpg',await jpg((await snap(1))[0]))});
 $('bJpg').onclick=doJpg;
-$('bPdf').onclick=doPdf;$('bXls2').onclick=doXls;$('bZip2').onclick=doZip;
+$('bPdf').onclick=()=>{if(MODE!=='view'&&lastOver.length&&$('pdfWarn').hidden){$('pdfWarnT').textContent=`La pagina ${lastOver.join(' e ')} è troppo piena: nel PDF il fondo si taglia.`;$('pdfWarn').hidden=false;return}$('pdfWarn').hidden=true;doPdf()};
+$('pdfOk').onclick=()=>{$('pdfWarn').hidden=true;doPdf()};$('pdfFix').onclick=()=>{$('pdfWarn').hidden=true;apriSez('Moduli e impaginazione')};$('bXls2').onclick=doXls;$('bZip2').onclick=doZip;
 $('bSave').onclick=()=>offer(base()+' - dati.json',json());
 $('fLoad').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{S=normalize(JSON.parse(t));all();status('Dati caricati.')}catch(x){status('Questo file non contiene dati della scheda.')}e.target.value=''})});
 $('bReset').onclick=()=>{const b=$('bReset');if(b.dataset.sure){S=normalize(null);delete b.dataset.sure;b.textContent='Ripristina l’esempio';all();status('Esempio ripristinato.')}
@@ -2132,7 +2140,7 @@ if(MODE==='view'){document.body.classList.add('viewer');$('wrap').dataset.tab='p
 function vistaInvestitore(){if(MODE!=='view')return;const v=S.opt.vistaLink==='web'?'web':'a4';$('vMode').hidden=v!=='web';setVista(v)}
 const SITO='https://antoniodenuccio1995-a11y.github.io/disalento.schedeint/';
 /* versione dello strumento: se sul sito ce n'è una più nuova (GitHub tiene in memoria la pagina fino a 10 minuti) compare l'avviso con "Aggiorna" */
-const VERSIONE='2026-12-28.4';let verNo=false;
+const VERSIONE='2026-12-28.5';let verNo=false;
 async function controllaVersione(){if(!online()||verNo||MODE==='view'||document.hidden)return;
   try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const VERSIONE='([^']+)'/.exec(await r.text());if(m&&m[1]!==VERSIONE)$('nuovaVer').hidden=false}catch(e){}}
 $('bNuovaVer').onclick=async()=>{$('bNuovaVer').disabled=true;try{if(dirty)await salvaCloud()}catch(e){}location.reload()};
