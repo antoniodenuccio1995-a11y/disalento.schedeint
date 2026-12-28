@@ -110,6 +110,8 @@ textarea{min-height:72px;resize:vertical;line-height:1.45}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 112px 42px;gap:6px;margin-top:6px;align-items:center}
 .row.cv{grid-template-columns:26px minmax(0,1fr) 78px 62px 42px}
 .row.pp{grid-template-columns:minmax(0,130px) minmax(0,1fr) 42px}
+.row.pagr{grid-template-columns:auto minmax(0,1fr)}
+.row.pagr select{min-height:38px;font-size:14px;padding:4px 8px}
 input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--accent)}
 .x{min-height:42px;width:42px;padding:0;font-size:20px;line-height:1;color:var(--mute)}
 .add{margin-top:10px;width:100%}
@@ -384,6 +386,14 @@ body.viewer .page.over{box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 28px rgba(0,0,
 .hero .t1{font:400 38px/1.05 var(--serif);margin:8px 0 6px;letter-spacing:-.012em;color:var(--p-title,var(--p-ink))}
 .hero .t2{font:italic 400 16px/1.3 var(--serif);color:var(--p-mute)}
 .hero .lead{font-size:11.5px;line-height:1.6;color:#4A443E;margin:12px 0 0;max-width:470px}
+.vers{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));background:var(--p-sand);border-radius:6px;overflow:hidden}
+.vers>div{padding:9px 12px;border-left:1px solid #fff;display:flex;flex-direction:column;gap:2px}
+.vers>div:first-child{border-left:0}
+.vers span{font-size:8.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--p-mute)}
+.vers b{font:500 16px/1.15 var(--serif);color:var(--p-ink);font-variant-numeric:tabular-nums}
+.vers>div.acc{background:var(--p-terra-dk)}
+.vers>div.acc span{color:rgba(255,255,255,.8)}.vers>div.acc b{color:#fff;font-weight:600}
+.vfr{margin:6px 0 0;font-size:10px;line-height:1.45;color:var(--p-mute)}
 .dati{margin:0;display:grid;grid-template-columns:1fr;align-content:start}
 .dati>div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 0;border-bottom:1px solid var(--p-line)}
 .dati>div:first-child{border-top:1px solid var(--p-rule)}
@@ -477,6 +487,11 @@ table.sc tr.pe td{color:var(--p-mute);font-style:italic}
 .pill.wip{background:#F3E7DA;border-color:#E2CDB7;color:#7A5A3E}
 table.tb.cap td small{display:block;font-size:9.5px;color:var(--p-mute);margin-top:1px}
 table.tb tr.coll td{font-size:10px;color:var(--p-mute);border:0;padding-top:2px}
+table.tb tr.gh td{font-size:9px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--p-mute);border-bottom:1px solid var(--p-line);padding-top:8px}
+table.tb tr.gh td.v{font-size:10px;letter-spacing:0;color:var(--p-ink)}
+table.tb tr:first-child.gh td{padding-top:2px}
+table.tb tr.pay td{font-weight:700;font-size:11px;color:var(--p-terra);border:0;padding-top:5px;padding-bottom:1px}
+
 .pf .fc{color:var(--p-ink);font-weight:600;letter-spacing:.01em}
 table.tb.cmp td small{display:block;font-size:9px;color:var(--p-mute)}
 table.tb.cmp tr.ours td{font-weight:600;color:var(--p-sage);border-bottom:0}
@@ -655,6 +670,7 @@ table.sc tr.sep td{border-top:1px solid var(--p-rule)}
       </div>
     </div></details>
     <details class="sec" data-cat="conti" open><summary>Impiego del capitale</summary><div class="in">
+      <p class="hint">Per ogni voce: spunta “già sostenuto” se la spesa è già stata fatta; scegli “Scomputato dal suo credito” se l’investitore non la versa perché si compensa con quanto la società gli deve. Nella scheda compare quanto deve versare davvero; rendimento e rientro restano calcolati su tutto il capitale.</p>
       <div id="lCap"></div><button class="add" data-add="capitale" type="button">+ Aggiungi una voce</button>
       <div class="chips" id="chipsK"></div><p class="tot" id="totK"></p>
       <label class="f" for="capPal">Colori del grafico “dove va il capitale”</label>
@@ -749,7 +765,11 @@ const L={
   invPrimo:'Pagata l’agenzia, il capitale torna all’investitore prima che si divida l’utile.',
   percheTitolo:'Perché la proponiamo così',
   p2Titolo:'Come funziona l’operazione',
-  capTitolo:'Dove va il capitale',capTotale:'Capitale totale',
+  capTitolo:'Dove va il capitale',capTotale:'Capitale totale',capGia:'Costi già sostenuti',capDa:'Costi da sostenere',capSub:'Totale',
+  capVersa:'L’investitore versa',capScomputo:'Scomputati dal suo credito',capTagScomputo:'scomputato dal credito',capTagGia:'già sostenuto',
+  verTitolo2:'Quanto versa l’investitore',verCap:'Capitale complessivo',verGia:'Già sostenuti',verDa:'Da sostenere',verScomp:'Scomputati dal suo credito',verVersa:'Da versare',
+  verFrase:'{scomputati}: si scomputano dal credito che l’investitore ha con {soc}. {versati}: li versa l’investitore.',
+  invVersa:'Da versare',invScomputo:'su {cap} di capitale: {scomputo} si scomputano dal suo credito',
   compTitolo:'Come stimiamo il prezzo',compTotale:'Prezzo di vendita stimato',compVoce:'Voce',compSup:'Superficie',compPm:'€/m²',compVal:'Valore',compCorpo:'a corpo',
   ripTitolo:'Come si divide una vendita a {prezzo}',
   rip1:'Si pagano i costi di vendita: {cv}.',rip2:'L’investitore riprende il capitale: {cap}.',
@@ -769,17 +789,17 @@ const L={
 };
 
 /* ---------- moduli ---------- */
-const BLOCKS={foto:'Foto di copertina',hero:'Titolo e descrizione',dati:'Dati in evidenza',operazione:'I conti dell’operazione',investitore:'Riquadro dell’investitore',
+const BLOCKS={versamenti:'Riepilogo dei versamenti',foto:'Foto di copertina',hero:'Titolo e descrizione',dati:'Dati in evidenza',operazione:'I conti dell’operazione',investitore:'Riquadro dell’investitore',
   perche:'Perché questa operazione',nota:'Nota sotto i conti',intro:'Titolo e introduzione (pag. 2)',capitale:'Dove va il capitale',composizione:'Come stimiamo il prezzo',comparabili:'Comparabili di zona',
   grafA:'Grafico: dal prezzo all’utile',ripartizione:'Come si divide il ricavato',grafB:'Grafico: quanto riceve l’investitore',scenari:'Tabella scenari e prove',grafC:'Grafico: dove va il capitale',galleria:'Altre foto e planimetria',verifiche:'Verifiche e documenti',contatti:'Contatti',nota2:'Nota finale'};
 const LAYOUT=[{id:'foto',p:1,w:'full',on:true},{id:'hero',p:1,w:'half',on:true},{id:'dati',p:1,w:'half',on:true},{id:'operazione',p:1,w:'half',on:true},
   {id:'investitore',p:1,w:'half',on:true},{id:'perche',p:1,w:'full',on:true},{id:'nota',p:1,w:'full',on:true},
-  {id:'intro',p:2,w:'full',on:true},{id:'capitale',p:2,w:'half',on:true},{id:'composizione',p:2,w:'half',on:true},{id:'comparabili',p:2,w:'full',on:true},{id:'grafA',p:2,w:'full',on:false},{id:'ripartizione',p:2,w:'full',on:true},
+  {id:'intro',p:2,w:'full',on:true},{id:'capitale',p:2,w:'half',on:true},{id:'composizione',p:2,w:'half',on:true},{id:'versamenti',p:2,w:'full',on:true},{id:'comparabili',p:2,w:'full',on:true},{id:'grafA',p:2,w:'full',on:false},{id:'ripartizione',p:2,w:'full',on:true},
   {id:'grafB',p:2,w:'full',on:true},{id:'scenari',p:2,w:'full',on:false},{id:'grafC',p:2,w:'half',on:false},{id:'galleria',p:2,w:'full',on:true},{id:'contatti',p:2,w:'full',on:false},{id:'verifiche',p:2,w:'full',on:false},{id:'nota2',p:2,w:'full',on:true}];
 
 const LAYOUT3=[{id:'foto',p:1,w:'full',on:true},{id:'hero',p:1,w:'half',on:true},{id:'dati',p:1,w:'half',on:true},{id:'operazione',p:1,w:'half',on:true},
   {id:'investitore',p:1,w:'half',on:true},{id:'perche',p:1,w:'full',on:true},{id:'nota',p:1,w:'full',on:true},
-  {id:'intro',p:2,w:'full',on:true},{id:'capitale',p:2,w:'half',on:true},{id:'composizione',p:2,w:'half',on:true},{id:'comparabili',p:2,w:'full',on:true},
+  {id:'intro',p:2,w:'full',on:true},{id:'capitale',p:2,w:'half',on:true},{id:'composizione',p:2,w:'half',on:true},{id:'versamenti',p:2,w:'full',on:true},{id:'comparabili',p:2,w:'full',on:true},
   {id:'ripartizione',p:2,w:'full',on:true},{id:'grafB',p:2,w:'full',on:true},
   {id:'galleria',p:3,w:'full',on:true},{id:'grafA',p:3,w:'full',on:false},{id:'scenari',p:3,w:'full',on:true},{id:'grafC',p:3,w:'half',on:false},{id:'verifiche',p:3,w:'half',on:false},
   {id:'contatti',p:3,w:'full',on:false},{id:'nota2',p:3,w:'full',on:true}];
@@ -863,13 +883,13 @@ function normalize(o){
   if(!['50% 20%','50% 50%','50% 80%'].includes(s.fotoPos))s.fotoPos='50% 50%';
   s.foto=okImg(s.foto);s.logo=okImg(s.logo);
   let lay=Array.isArray(s.layout)?s.layout.filter(b=>b&&BLOCKS[b.id]):[];
-  for(const d of LAYOUT)if(!lay.some(b=>b.id===d.id)){const ci=lay.findIndex(b=>b.id==='composizione');if(d.id==='comparabili'&&ci>=0)lay.splice(ci+1,0,{...clone(d),p:lay[ci].p});else lay.push(clone(d))}
+  for(const d of LAYOUT)if(!lay.some(b=>b.id===d.id)){const ci=lay.findIndex(b=>b.id==='composizione'),ki=lay.findIndex(b=>b.id==='capitale'),vi=Math.max(ci,ki);if(d.id==='comparabili'&&ci>=0)lay.splice(ci+1,0,{...clone(d),p:lay[ci].p});else if(d.id==='versamenti'&&vi>=0)lay.splice(vi+1,0,{...clone(d),p:lay[vi].p});else lay.push(clone(d))}
   const HEX=/^#[0-9a-f]{6}$/i,dc=ESEMPIO.colori,uc=s.colori||{};s.colori={};for(const k in dc)s.colori[k]=HEX.test(uc[k]||'')?uc[k]:dc[k];
   if(typeof s.cmpTitolo!=='string')s.cmpTitolo=ESEMPIO.cmpTitolo;
   {const f0=s.fmt&&typeof s.fmt==='object'?s.fmt:{};s.fmt={};const FR=['opRivendita','opCapitale','opCosti','opUtile','opPareggio','invRiceve','invInveste','invGuadagno'];for(const k in f0)if((k==='_'||BLOCKS[k]||FR.includes(k))&&['eur','tondo','k'].includes(f0[k]))s.fmt[k]=f0[k]}
   {const ok=new Set(['opTitolo','opRivendita','opCapitale','opCosti','opUtile','opRend','opDurata','opPareggio','invTitolo','invRiceve','invInveste','invGuadagno','invGuadagnoNota','invRend',
     'gbPar','gbPru','gbPrev','gbFav','gbRiceve','gbPct','gbFascia','gbLeg','scPru','scPrev','scFav','scPar','scLav','scRit','scPrezzo','scUtile','scInv','scRend','scNota',
-    'percheTitolo','capTitolo','compTitolo','ripTitolo','grafATit','grafBTit','scenTitolo','galTitolo','verTitolo','contTitolo']),l0=s.lab||{},o0=s.off||{};s.lab={};s.off={};
+    'percheTitolo','capTitolo','compTitolo','ripTitolo','grafATit','grafBTit','scenTitolo','galTitolo','verTitolo','contTitolo','invScomputo','verTitolo2','verCap','verGia','verDa','verScomp','verVersa','verFrase']),l0=s.lab||{},o0=s.off||{};s.lab={};s.off={};
    for(const k in l0)if(k in L&&typeof l0[k]==='string')s.lab[k]=l0[k].slice(0,240);for(const k in o0)if(ok.has(k)&&o0[k]===true)s.off[k]=true}
   const FN=['Noto Serif','Playfair Display','Cormorant Garamond','Lora','Libre Baskerville','DM Serif Display','Inter','Lato','Montserrat','Source Sans 3','Nunito Sans','Open Sans'],uf=s.font||{};
   s.font={titoli:FN.includes(uf.titoli)?uf.titoli:'Noto Serif',testo:FN.includes(uf.testo)?uf.testo:'Inter'};
@@ -926,16 +946,18 @@ const LAV_RE=/demoliz|ricostr|lavori|opere|ristruttur/i;
 const lavori=()=>S.capitale.filter(r=>LAV_RE.test(r.l)).reduce((a,r)=>a+num(r.v),0);
 function calc(prezzoOverride,extraCap=0,mesiOverride){
   const cap=S.capitale.reduce((a,r)=>a+num(r.v),0)+extraCap;
+  /* come l'investitore copre il capitale: lo versa, oppure si scomputa dal credito che ha con la società; e cosa è già stato speso */
+  const scomputo=S.capitale.reduce((a,r)=>a+(r.pag==='scomputa'?num(r.v):0),0),versa=cap-scomputo,gia=S.capitale.reduce((a,r)=>a+(r.sost?num(r.v):0),0);
   const val=r=>num(r.mq)>0?num(r.mq)*num(r.pm):num(r.corpo);
   const base=S.composizione.reduce((a,r)=>a+val(r),0);
   const mqCop=S.composizione.reduce((a,r)=>a+(r.cop?num(r.mq):0),0),mqTot=S.composizione.reduce((a,r)=>a+num(r.mq),0);
   const prezzo=prezzoOverride??base;
   let fix=0,pp=0;for(const r of S.costiVendita){if(!r.on)continue;if(r.t==='pct')pp+=num(r.v);else fix+=num(r.v)}
   const cv=fix+prezzo*pp/100,utile=prezzo-cap-cv,q=num(S.quotaInv)/100,qi=utile>0?utile*q:utile,qr=utile>0?utile-qi:0,mesi=Math.max(1,mesiOverride||num(S.mesi));
-  return{val,mqCop,mqTot,cap,prezzo,base,cv,fix,pp,utile,rend:cap?utile/cap:0,qi,qr,rientro:cap+qi,rendInv:cap?qi/cap:0,annuo:cap?qi/cap*12/mesi:0,mesi,
+  return{val,mqCop,mqTot,cap,scomputo,versa,gia,da:cap-gia,prezzo,base,cv,fix,pp,utile,rend:cap?utile/cap:0,qi,qr,rientro:cap+qi,rendInv:cap?qi/cap:0,annuo:cap?qi/cap*12/mesi:0,mesi,
     pareggio:pp<100?(cap+fix)/(1-pp/100):0};
 }
-function vars(c){const q=num(S.quotaInv);return{soc:S.societa||'Riquality',prezzo:eur(c.prezzo),cap:eur(c.cap),cv:eur(c.cv),utile:eur(c.utile),rend:pct(c.rend),qi:eur(c.qi),qr:eur(c.qr),
+function vars(c){const q=num(S.quotaInv);return{soc:S.societa||'Riquality',prezzo:eur(c.prezzo),cap:eur(c.cap),versa:eur(c.versa),scomputo:eur(c.scomputo),gia:eur(c.gia),da:eur(c.da),cv:eur(c.cv),utile:eur(c.utile),rend:pct(c.rend),qi:eur(c.qi),qr:eur(c.qr),
   rientro:eur(c.rientro),rendInv:pct(c.rendInv),annuo:pct(c.annuo),mesi:fmtIn(c.mesi),quota:fmtIn(q),quotaR:fmtIn(100-q),pareggio:eur(c.pareggio),
   calo:c.prezzo>0?Math.max(0,Math.round((1-c.pareggio/c.prezzo)*100))+'%':'—',perdita:eur(-c.utile),pct:fmtIn(num(S.scenPct)),nome:S.nome}}
 const fill=(t,v)=>esc(t).replace(/\{(\w+)\}/g,(m,k)=>k in v?esc(v[k]):m);
@@ -1357,14 +1379,25 @@ const R={
     return`<div class="opbox"><div class="k plain">${esc(T('opTitolo'))}</div>${r.map(x=>x[1]).join('')}</div>`},
   investitore(c,v){const neg=c.utile<0,a=ON('invInveste'),g=ON('invGuadagno');return`<div class="invbox"><div class="k plain">${esc(T('invTitolo'))}</div>
     ${ON('invRiceve')?`<div><div class="lbl">${esc(T('invRiceve'))}</div><div class="big">${eurR('invRiceve',c.rientro)}</div></div>`:''}
-    ${a||g?`<div class="pair">${a?`<div><b>${eurR('invInveste',c.cap)}</b><span>${esc(T('invInveste'))}</span></div>`:''}${g?`<div><b class="${neg?'neg':''}">${neg?'':'+ '}${eurR('invGuadagno',c.qi)}</b><span>${esc(T('invGuadagno'))}${ON('invGuadagnoNota')?`<br>${fill(T('invGuadagnoNota'),v)}`:''}</span></div>`:''}</div>`:''}
+    ${a||g?`<div class="pair">${a?`<div><b>${eurR('invInveste',c.scomputo>0?c.versa:c.cap)}</b><span>${esc(T(c.scomputo>0?'invVersa':'invInveste'))}${c.scomputo>0&&ON('invScomputo')?`<br>${fill(T('invScomputo'),v)}`:''}</span></div>`:''}${g?`<div><b class="${neg?'neg':''}">${neg?'':'+ '}${eurR('invGuadagno',c.qi)}</b><span>${esc(T('invGuadagno'))}${ON('invGuadagnoNota')?`<br>${fill(T('invGuadagnoNota'),v)}`:''}</span></div>`:''}</div>`:''}
     ${ON('invRend')?`<div class="rr"><b class="${neg?'neg':''}">${pct(c.rendInv)}</b><span>${fill(T('invRend'),v)}${S.opt.annuo&&c.mesi!==12?` · ${fill(T('invAnnuo'),v)}`:''}</span></div>`:''}
     ${neg?`<p class="fine">${fill(T('perditaMsg'),v)}</p>`:S.opt.invNota?`<p class="fine">${esc(T('invPrimo'))} ${fill(T('invPareggio'),v)}</p>`:''}</div>`},
+  versamenti(c,v){if(!(c.scomputo>0||c.gia>0))return'';
+    const nomi=f=>{const n=S.capitale.filter(r=>num(r.v)>0&&f(r)).map(r=>String(r.l||'').trim()).filter(Boolean).map((t,i)=>i?t.charAt(0).toLowerCase()+t.slice(1):t);return n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n[0]||''};
+    const cel=[['verCap',c.cap,''],c.gia>0&&['verGia',c.gia,''],c.gia>0&&c.da>0&&['verDa',c.da,''],c.scomputo>0&&['verScomp',c.scomputo,''],['verVersa',c.versa,'acc']].filter(x=>x&&ON(x[0]));
+    const sc=nomi(r=>r.pag==='scomputa'),ve=nomi(r=>r.pag!=='scomputa');
+    let frase='';if(c.scomputo>0&&ON('verFrase')&&sc){frase=esc(T('verFrase')).replace(/\{(\w+)\}/g,(m,k)=>k==='scomputati'?esc(sc):k==='versati'?esc(ve):k in v?esc(v[k]):m);if(!ve)frase=frase.split(/\.\s/)[0].replace(/\.?$/,'.')}
+    return`${K('verTitolo2')}<div class="vers" style="--n:${cel.length}">${cel.map(([k,n,cl])=>`<div class="${cl}"><span>${esc(T(k))}</span><b>${eur(n)}</b></div>`).join('')}</div>${frase?`<p class="vfr">${frase}</p>`:''}`},
   perche(){const p=S.perche.filter(x=>x.l||x.v);return p.length?`${K('percheTitolo')}<div class="why">${p.map(w=>`<div><b>${esc(w.l)}</b><span>${esc(w.v)}</span></div>`).join('')}</div>`:''},
   nota(){return S.nota?`<p class="note">${esc(S.nota)}</p>`:''},
   intro(){return`<div class="intro"><h2 class="t-p2">${esc(T('p2Titolo'))}</h2>${S.intro2?`<p class="lead">${esc(S.intro2)}</p>`:''}</div>`},
   capitale(c,v){const coll=S.capitale.filter(r=>r.coll).reduce((a,r)=>a+num(r.v),0);
-    return`${K('capTitolo')}<table class="tb cap">${S.capitale.map(r=>`<tr><td>${esc(r.l)}${r.chi||r.coll?`<small>${[r.chi?esc(r.chi):'',r.coll?fill(T('capCollTag'),v):''].filter(Boolean).join(' · ')}</small>`:''}</td><td class="v">${eur(num(r.v))}</td></tr>`).join('')}<tr class="tot"><td>${esc(T('capTotale'))}</td><td class="v">${eur(c.cap)}</td></tr>${coll?`<tr class="coll"><td>${fill(T('capColl'),v)}</td><td class="v">${eur(coll)}</td></tr>`:''}</table>`},
+    const riga=r=>{const sm=[r.chi?esc(r.chi):'',r.coll?fill(T('capCollTag'),v):'',r.pag==='scomputa'?esc(T('capTagScomputo')):''].filter(Boolean).join(' · ');
+      return`<tr><td>${esc(r.l)}${sm?`<small>${sm}</small>`:''}</td><td class="v">${eur(num(r.v))}</td></tr>`};
+    const vis=S.capitale.filter(r=>num(r.v)!==0),gia=vis.filter(r=>r.sost),da=vis.filter(r=>!r.sost),due=gia.length&&da.length;
+    const gruppo=(tit,rr,tot)=>`<tr class="gh"><td>${esc(tit)}</td><td class="v">${due?eur(tot):''}</td></tr>${rr.map(riga).join('')}`;
+    const corpo=gia.length?gruppo(T('capGia'),gia,c.gia)+(da.length?gruppo(T('capDa'),da,c.da):''):vis.map(riga).join('');
+    return`${K('capTitolo')}<table class="tb cap">${corpo}<tr class="tot"><td>${esc(T('capTotale'))}</td><td class="v">${eur(c.cap)}</td></tr>${c.scomputo>0&&!S.layout.some(b=>b.id==='versamenti'&&b.on)?`<tr class="pay"><td>${esc(T('capVersa'))}</td><td class="v">${eur(c.versa)}</td></tr><tr class="coll"><td>${esc(T('capScomputo'))}</td><td class="v">${eur(c.scomputo)}</td></tr>`:''}${coll?`<tr class="coll"><td>${fill(T('capColl'),v)}</td><td class="v">${eur(coll)}</td></tr>`:''}</table>`},
   composizione(c){const m=c.mqTot>0,one=!m&&S.composizione.length<2;if(one)return`${K('compTitolo','g')}<table class="tb g"><tr class="tot"><td>${esc(T('compTotale'))} (${esc(T('compCorpo'))})</td><td class="v">${eur(c.prezzo)}</td></tr></table>`;return`${K('compTitolo','g')}<table class="tb g">${m?`<tr><th>${esc(T('compVoce'))}</th><th class="v">${esc(T('compSup'))}</th><th class="v">${esc(T('compPm'))}</th><th class="v">${esc(T('compVal'))}</th></tr>`:''}
     ${S.composizione.map(r=>`<tr><td>${esc(r.l)}</td>${m?`<td class="v">${num(r.mq)>0?mq(num(r.mq)):esc(T('compCorpo'))}</td><td class="v">${num(r.mq)>0?eurX(num(r.pm)):''}</td>`:''}<td class="v">${eur(c.val(r))}</td></tr>`).join('')}
     <tr class="tot"><td>${esc(T('compTotale'))}</td>${m?`<td class="v">${mq(c.mqTot)}</td><td></td>`:''}<td class="v">${eur(c.prezzo)}</td></tr></table>`},
@@ -1424,13 +1457,14 @@ const maiusc=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const fmtOpts=(id)=>(id==='_'?'':`<option value="">Come la scheda (${FMT_NOMI[fmtDi('_')].split(' (')[0]})</option>`)+FMT_OK.map(f=>`<option value="${f}">${maiusc(FMT_NOMI[f])}</option>`).join('');
 const TESTI=[
   ['operazione','I conti dell’operazione',[['opTitolo'],['opRivendita',1,1],['opCapitale',1,1],['opCosti',1,1],['opUtile',1,1],['opRend',1],['opDurata',1],['opPareggio',1,1]]],
-  ['investitore','Riquadro dell’investitore',[['invTitolo'],['invRiceve',1,1],['invInveste',1,1],['invGuadagno',1,1],['invGuadagnoNota',1],['invRend',1],['invAnnuo'],['invPrimo'],['invPareggio'],['perditaMsg']]],
+  ['investitore','Riquadro dell’investitore',[['invTitolo'],['invRiceve',1,1],['invInveste',1,1],['invGuadagno',1,1],['invGuadagnoNota',1],['invVersa'],['invScomputo',1],['invRend',1],['invAnnuo'],['invPrimo'],['invPareggio'],['perditaMsg']]],
   ['grafB','Grafico: quanto riceve l’investitore',[['grafBTit',1],['gbTPar'],['gbTSotto'],['gbTPru'],['gbTPrev'],['gbTFav'],['gbTRiceve'],['gbTFascia'],['gbTLeg1'],['gbTLeg2'],['gbTAsse']]],
   ['scenari','Tabella degli scenari',[['scenTitolo',1],['scenScenario'],['scenPrezzo'],['scenUtile'],['scenInv'],['scenRend'],['scenPrudente'],['scenPrevisto'],['scenFavorevole'],['scenPareggio'],['scenLavori'],['scenRitardo'],['scenRitardoRend'],['scenSotto']]],
   ['ripartizione','Come si divide il ricavato',[['ripTitolo',1],['rip1'],['rip2'],['rip3'],['barCosti'],['barCapitale'],['barInv'],['barRiq']]],
+  ['versamenti','Riepilogo dei versamenti',[['verTitolo2',1],['verCap',1],['verGia',1],['verDa',1],['verScomp',1],['verVersa',1],['verFrase',1]]],
   ['perche','Perché questa operazione',[['percheTitolo',1]]],
   ['intro','Titolo di pagina 2',[['p2Titolo']]],
-  ['capitale','Dove va il capitale',[['capTitolo',1],['capTotale'],['capColl'],['capCollTag']]],
+  ['capitale','Dove va il capitale',[['capTitolo',1],['capGia'],['capDa'],['capTotale'],['capVersa'],['capScomputo'],['capTagScomputo'],['capColl'],['capCollTag']]],
   ['composizione','Come stimiamo il prezzo',[['compTitolo',1],['compVoce'],['compSup'],['compPm'],['compVal'],['compTotale'],['compCorpo']]],
   ['comparabili','Comparabili di zona',[['cmpNostra'],['cmpCoperti'],['cmpNota']]],
   ['grafA','Grafico: dal prezzo all’utile',[['grafATit',1]]],
@@ -1444,7 +1478,7 @@ const GB_PRESET={essenziale:['Essenziale',{gbPru:0,gbFav:0,gbPct:0,gbRiceve:0,gb
 const presetHTML=()=>`<div class="pre">${Object.entries(GB_PRESET).map(([k,[n]])=>`<button type="button" data-gb-preset="${k}">${n}</button>`).join('')}</div>`;
 const T=k=>(S.lab&&typeof S.lab[k]==='string'&&S.lab[k].trim())?S.lab[k]:L[k];
 const K=(k,cls,v)=>ON(k)?`<div class="k${cls?' '+cls:''}">${v?fill(T(k),v):esc(T(k))}</div>`:'';
-const FMT_MODS=['operazione','investitore','ripartizione','capitale','composizione','comparabili','scenari','grafA','grafB','grafC'];
+const FMT_MODS=['operazione','investitore','versamenti','ripartizione','capitale','composizione','comparabili','scenari','grafA','grafB','grafC'];
 const FMT_ROWS=['opRivendita','opCapitale','opCosti','opUtile','opPareggio','invRiceve','invInveste','invGuadagno'];
 const fmtR=k=>FMT_OK.includes(S.fmt[k])?S.fmt[k]:FMT,eurR=(k,n)=>eurIn(n,fmtR(k));
 const fmtDi=id=>{const f=S.fmt||{};return FMT_OK.includes(f[id])?f[id]:FMT_OK.includes(f._)?f._:'eur'};
@@ -1479,12 +1513,12 @@ function render(){
   for(const el of document.querySelectorAll('[data-cmp]')){const r=S.comparabili[+el.dataset.cmp];if(r)el.value=num(r.mq)>0?fmtIn(Math.round(num(r.prezzo)/num(r.mq))):''}
   for(const el of document.querySelectorAll('[data-val]')){const r=S.composizione[+el.dataset.val];if(r)el.textContent=eur(c.val(r))}
   $('totC').textContent=`Prezzo di rivendita: ${eur(c.base)}`+(c.mqTot?` · ${mq(c.mqTot)} in tutto, di cui ${mq(c.mqCop)} coperti`+(c.mqCop?` · ${eur(c.base/c.mqCop)} per m² coperto`:''):'');
-  $('totK').textContent=`Capitale totale: ${eur(c.cap)}`;
+  $('totK').textContent=`Capitale totale: ${eur(c.cap)}`+(c.gia?` · già sostenuti ${eur(c.gia)}, da sostenere ${eur(c.da)}`:'')+(c.scomputo?` · da versare ${eur(c.versa)}, scomputati dal credito ${eur(c.scomputo)}`:'');
 }
 let rT;const later=()=>{clearTimeout(rT);rT=setTimeout(render,90)};
 
 function summary(c,over,n){
-  $('sum').innerHTML=`<span>Utile <b class="${c.utile<0?'neg':''}">${eur(c.utile)}</b></span><span>All’investitore <b class="${c.qi<0?'neg':''}">${eur(c.rientro)}</b> (${pct(c.rendInv)})</span><span>Pareggio <b>${eur(c.pareggio)}</b></span>${cloudTxt?`<span class="cl ${cloudCls}">${esc(cloudTxt)}</span>`:''}`;
+  $('sum').innerHTML=`<span>Utile <b class="${c.utile<0?'neg':''}">${eur(c.utile)}</b></span><span>All’investitore <b class="${c.qi<0?'neg':''}">${eur(c.rientro)}</b> (${pct(c.rendInv)})</span><span>Pareggio <b>${eur(c.pareggio)}</b></span>${c.scomputo>0?`<span>Da versare <b>${eur(c.versa)}</b></span>`:''}${cloudTxt?`<span class="cl ${cloudCls}">${esc(cloudTxt)}</span>`:''}`;
   document.title=(S.nome?S.nome+' · ':'')+'Proposta di investimento '+(S.brand||'DiSalento');
   if(MODE==='view'){$('pgInfo').textContent=cloudTxt;document.querySelector('.bar h1').textContent=S.nome||'Scheda investimento';return}
   $('pgInfo').innerHTML=over.length?`<span class="bad">Pagina ${over.join(' e ')} troppo piena</span>`:`${n} ${n===1?'pagina':'pagine'} A4 · tutto entra`;
@@ -1584,7 +1618,7 @@ function moveToPage(i,np){const b=S.layout.splice(i,1)[0],fw=np>b.p;b.p=np;
 function lists(){
   const Lx=(id,key,cols)=>{$(id).innerHTML=S[key].map((r,i)=>cols(r,i)).join('')};
   Lx('lDati','dati',(r,i)=>`<div class="row pp"><input aria-label="Etichetta" data-l="dati.${i}.l" value="${esc(r.l)}"><input aria-label="Valore" data-l="dati.${i}.v" value="${esc(r.v)}"><button class="x" type="button" data-del="dati.${i}" aria-label="Rimuovi">×</button></div>`);
-  Lx('lCap','capitale',(r,i)=>`<div class="comp"><div class="row" style="margin:0"><input aria-label="Voce" data-l="capitale.${i}.l" value="${esc(r.l)}"><input aria-label="Importo in euro" class="num" inputmode="decimal" data-l="capitale.${i}.v" data-n="1" value="${fmtIn(num(r.v))}"><button class="x" type="button" data-del="capitale.${i}" aria-label="Rimuovi">×</button></div><div class="row" style="grid-template-columns:minmax(0,1fr) auto auto"><input aria-label="Chi incassa" data-l="capitale.${i}.chi" value="${esc(r.chi||'')}" placeholder="Chi incassa (facoltativo)"><label class="cop" style="padding:0"><input type="checkbox" data-c="capitale.${i}.coll" ${r.coll?'checked':''}> collegata a noi</label><input type="color" aria-label="Colore nel grafico" data-l="capitale.${i}.col" value="${capCol(r,i)}" style="width:42px;min-height:36px;padding:2px"></div></div>`);
+  Lx('lCap','capitale',(r,i)=>`<div class="comp"><div class="row" style="margin:0"><input aria-label="Voce" data-l="capitale.${i}.l" value="${esc(r.l)}"><input aria-label="Importo in euro" class="num" inputmode="decimal" data-l="capitale.${i}.v" data-n="1" value="${fmtIn(num(r.v))}"><button class="x" type="button" data-del="capitale.${i}" aria-label="Rimuovi">×</button></div><div class="row" style="grid-template-columns:minmax(0,1fr) auto auto"><input aria-label="Chi incassa" data-l="capitale.${i}.chi" value="${esc(r.chi||'')}" placeholder="Chi incassa (facoltativo)"><label class="cop" style="padding:0"><input type="checkbox" data-c="capitale.${i}.coll" ${r.coll?'checked':''}> collegata a noi</label><input type="color" aria-label="Colore nel grafico" data-l="capitale.${i}.col" value="${capCol(r,i)}" style="width:42px;min-height:36px;padding:2px"></div><div class="row pagr"><label class="cop" style="padding:0"><input type="checkbox" data-c="capitale.${i}.sost" ${r.sost?'checked':''}> già sostenuto</label><select aria-label="Come lo copre l’investitore" data-l="capitale.${i}.pag"><option value="versa" ${r.pag!=='scomputa'?'selected':''}>L’investitore lo versa</option><option value="scomputa" ${r.pag==='scomputa'?'selected':''}>Scomputato dal suo credito</option></select></div></div>`);
   const cc=calc();
   Lx('lVen','composizione',(r,i)=>`<div class="comp"><div class="l1"><input aria-label="Tipologia" data-l="composizione.${i}.l" value="${esc(r.l)}"><button class="x" type="button" data-del="composizione.${i}" aria-label="Rimuovi">×</button></div><div class="l2"><div><label>m²</label><input class="num" inputmode="decimal" data-n="1" data-l="composizione.${i}.mq" value="${num(r.mq)?fmtIn(num(r.mq)):''}"></div><div><label>€/m²</label><input class="num" inputmode="decimal" data-n="1" data-l="composizione.${i}.pm" value="${num(r.pm)?fmtIn(num(r.pm)):''}"></div><div><label>€ a corpo</label><input class="num" inputmode="decimal" data-n="1" data-l="composizione.${i}.corpo" value="${num(r.corpo)?fmtIn(num(r.corpo)):''}"></div><label class="cop"><input type="checkbox" data-c="composizione.${i}.cop" ${r.cop?'checked':''}>coperta</label></div><div class="val" data-val="${i}">${eur(cc.val(r))}</div></div>`);
   $('chipsC').innerHTML=TIPI.map((t,i)=>`<button type="button" data-tipo="${i}">+ ${esc(t.l)}</button>`).join('');
@@ -1682,7 +1716,7 @@ $('slots').addEventListener('dragover',e=>{const s=e.target.closest('.slot');if(
 $('slots').addEventListener('dragleave',e=>{const s=e.target.closest('.slot');if(s)s.classList.remove('drag')});
 $('slots').addEventListener('drop',e=>{const s=e.target.closest('.slot');if(!s)return;e.preventDefault();s.classList.remove('drag');putFiles(e.dataTransfer.files,{kind:s.dataset.slot,i:+s.dataset.i})});
 $('slots').addEventListener('click',e=>{if(e.target.closest('button,input'))return;const s=e.target.closest('.slot');if(!s)return;pickTarget={kind:s.dataset.slot,i:+s.dataset.i};$('fImg').value='';$('fImg').click()});
-const DATI_SEC={foto:'Foto, planimetria e logo',galleria:'Foto, planimetria e logo',hero:'Immobile e testi principali',dati:'Dati in evidenza',operazione:'Quote e tempi',investitore:'Quote e tempi',
+const DATI_SEC={foto:'Foto, planimetria e logo',galleria:'Foto, planimetria e logo',hero:'Immobile e testi principali',dati:'Dati in evidenza',operazione:'Quote e tempi',investitore:'Quote e tempi',versamenti:'Impiego del capitale',
   perche:'Perché questa operazione',nota:'Note e contatti',intro:'Note e contatti',nota2:'Note e contatti',contatti:'Note e contatti',capitale:'Impiego del capitale',grafC:'Impiego del capitale',
   composizione:'Prezzo di rivendita',comparabili:'Comparabili di zona',ripartizione:'Costi alla vendita',grafA:'Quote e tempi',grafB:'Scenari e prove',scenari:'Scenari e prove',verifiche:'Verifiche e documenti',pagina:'Immobile e testi principali'};
 function qpHTML(id){const g=TESTI.find(x=>x[0]===id),vis=i=>`<h4 class="rgh">${esc(SCEN_VIS[i][0].replace('Nella tabella degli scenari: ','Tabella: ').replace('Nel grafico “Quanto riceve l’investitore”','Cosa mostrare'))}</h4><div class="vis">${SCEN_VIS[i][2].map(([k,n])=>`<label class="chk"><input type="checkbox" data-off="${k}" ${ON(k)?'checked':''}> ${esc(n)}</label>`).join('')}</div>`;
@@ -1743,7 +1777,7 @@ function renderWeb(c,v,pv){const w=$('web');w.setAttribute('style',pv);
   const W=Math.max(300,Math.min(980,(w.clientWidth||$('view').clientWidth||900)-2*Math.max(20,innerWidth*.04)));
   const lg=S.logo?imgURL(S.logo):(S.opt.logoSito&&LOGHI.disalento?LOGHI.disalento:'');
   const foto=S.foto?imgURL(S.foto):'';const neg=c.utile<0;
-  const fI=fmtDi('investitore'),stats=conFmt('investitore',()=>[ON('invRiceve')&&['main',eurR('invRiceve',c.rientro),c.rientro,T('invRiceve'),fmtR('invRiceve')],ON('invInveste')&&['',eurR('invInveste',c.cap),c.cap,T('invInveste'),fmtR('invInveste')],
+  const fI=fmtDi('investitore'),stats=conFmt('investitore',()=>[ON('invRiceve')&&['main',eurR('invRiceve',c.rientro),c.rientro,T('invRiceve'),fmtR('invRiceve')],ON('invInveste')&&['',eurR('invInveste',c.scomputo>0?c.versa:c.cap),c.scomputo>0?c.versa:c.cap,T(c.scomputo>0?'invVersa':'invInveste'),fmtR('invInveste')],
     ON('invGuadagno')&&['acc',(neg?'':'+ ')+eurR('invGuadagno',c.qi),c.qi,T('invGuadagno'),fmtR('invGuadagno')],ON('invRend')&&['acc',pct(c.rendInv),null,fill(T('invRend'),vars(c))]].filter(Boolean));
   const gal=[...(S.foto?[{src:S.foto,cap:S.fotoCap}]:[]),...S.galleria.filter(g=>g.src)];
   const dati=datiEvidenza(c);
@@ -1755,7 +1789,7 @@ function renderWeb(c,v,pv){const w=$('web');w.setAttribute('style',pv);
     <div class="w-chart" style="margin-top:28px">${K('grafBTit')}${conFmt('grafB',()=>GR.prezzi(Object.assign(gdati(c),{larghezza:Math.max(640,Math.round(W)),vis:visB(),txt:txtB()})))}</div></section>`);
   if(S.perche.some(x=>x.l||x.v))sez.push(`<section class="w-sec rv"><h2>${esc(T('percheTitolo'))}</h2><div class="w-why">${S.perche.filter(x=>x.l||x.v).map(x=>`<div><b>${esc(x.l)}</b><span>${esc(x.v)}</span></div>`).join('')}</div></section>`);
   sez.push(`<section class="w-sec rv">${conFmt('ripartizione',()=>R.ripartizione(c,vars(c)))}</section>`);
-  const det=[[T('capTitolo'),conFmt('capitale',()=>R.capitale(c,vars(c)))],[T('compTitolo'),conFmt('composizione',()=>R.composizione(c))],[S.cmpTitolo||T('cmpTitolo'),conFmt('comparabili',()=>cmpHTML(c,'full'))],[T('scenTitolo'),conFmt('scenari',()=>R.scenari(c,vars(c)))]].filter(x=>x[1]);
+  const det=[[T('capTitolo'),conFmt('capitale',()=>R.capitale(c,vars(c)))],[T('verTitolo2'),conFmt('versamenti',()=>R.versamenti(c,vars(c)))],[T('compTitolo'),conFmt('composizione',()=>R.composizione(c))],[S.cmpTitolo||T('cmpTitolo'),conFmt('comparabili',()=>cmpHTML(c,'full'))],[T('scenTitolo'),conFmt('scenari',()=>R.scenari(c,vars(c)))]].filter(x=>x[1]);
   sez.push(`<section class="w-sec w-det rv"><h2>${esc(T('p2Titolo'))}</h2>${S.intro2?`<p class="w-lead">${esc(S.intro2)}</p>`:''}${det.map(([t,h])=>`<details><summary>${esc(t)}</summary><div class="in">${h}</div></details>`).join('')}</section>`);
   const k=S.contatti;
   sez.push(`<section class="w-sec w-cta rv"><div><h2>Ti interessa?</h2><div class="ct">${[k.nome,k.tel,k.email].filter(Boolean).map(esc).join(' · ')||esc(S.footer)}</div></div><button type="button" class="btn" id="wPdf">Scarica la scheda in PDF</button></section>`);
@@ -1832,9 +1866,12 @@ function buildXlsx(){
   for(const x of S.composizione){const rr=r+1;put(0,x.l);put(1,num(x.mq),'',M);put(2,num(x.pm),'',E);put(3,num(x.corpo),'',E);put(4,c.val(x),`IF(B${rr}>0,B${rr}*C${rr},D${rr})`,E);put(5,x.cop?'SI':'NO');r++}
   const c1=r;put(0,'Totale / prezzo di rivendita');put(1,c.mqTot,`SUM(B${c0+1}:B${Math.max(c1,c0+1)})`,M);put(4,c.base,`SUM(E${c0+1}:E${Math.max(c1,c0+1)})`,E);const PREZZO=`$E$${r+1}`;r++;
   put(0,'Superficie coperta');put(1,c.mqCop,`SUMIF(F${c0+1}:F${Math.max(c1,c0+1)},"SI",B${c0+1}:B${Math.max(c1,c0+1)})`,M);r+=2;
-  put(0,'IMPIEGO DEL CAPITALE');r++;put(0,'Voce');put(1,'Importo');r++;const k0=r;
-  const lavRefs=[];for(const x of S.capitale){if(LAV_RE.test(x.l))lavRefs.push(`B${r+1}`);put(0,x.l);put(1,num(x.v),'',E);r++}
-  const k1=r;put(0,'Totale capitale');put(1,c.cap,`SUM(B${k0+1}:B${Math.max(k1,k0+1)})`,E);const CAP=`$B$${r+1}`;r+=2;
+  put(0,'IMPIEGO DEL CAPITALE');r++;put(0,'Voce');put(1,'Importo');put(2,'Già sostenuto (SI/NO)');put(3,'Come lo copre l’investitore (VERSA/SCOMPUTO)');r++;const k0=r;
+  const lavRefs=[];for(const x of S.capitale){if(LAV_RE.test(x.l))lavRefs.push(`B${r+1}`);put(0,x.l);put(1,num(x.v),'',E);put(2,x.sost?'SI':'NO');put(3,x.pag==='scomputa'?'SCOMPUTO':'VERSA');r++}
+  const k1=r,KB=`B${k0+1}:B${Math.max(k1,k0+1)}`,KC=`C${k0+1}:C${Math.max(k1,k0+1)}`,KD=`D${k0+1}:D${Math.max(k1,k0+1)}`;
+  put(0,'Totale capitale');put(1,c.cap,`SUM(${KB})`,E);const CAP=`$B$${r+1}`;r++;
+  put(0,'di cui già sostenuti');put(1,c.gia,`SUMIF(${KC},"SI",${KB})`,E);r++;put(0,'di cui da sostenere');put(1,c.da,`SUMIF(${KC},"NO",${KB})`,E);r++;
+  put(0,'Da versare dall’investitore');put(1,c.versa,`SUMIF(${KD},"VERSA",${KB})`,E);r++;put(0,'Scomputati dal credito dell’investitore');put(1,c.scomputo,`SUMIF(${KD},"SCOMPUTO",${KB})`,E);r+=2;
   put(0,'COSTI ALLA VENDITA');r++;['Voce','Tipo (% o €)','Valore','Incluso (SI/NO)','Importo'].forEach((h,i)=>put(i,h));r++;const v0=r;
   for(const x of S.costiVendita){const rr=r+1;put(0,x.l);put(1,x.t==='pct'?'%':'€');put(2,num(x.v));put(3,x.on?'SI':'NO');put(4,x.on?(x.t==='pct'?c.prezzo*num(x.v)/100:num(x.v)):0,`IF(D${rr}="SI",IF(B${rr}="%",${PREZZO}*C${rr}/100,C${rr}),0)`,E);r++}
   const v1=Math.max(r,v0+1);put(0,'Totale costi alla vendita');put(4,c.cv,`SUM(E${v0+1}:E${v1})`,E);const CV=`$E$${r+1}`;
@@ -2009,7 +2046,7 @@ if(MODE==='view'){document.body.classList.add('viewer');$('wrap').dataset.tab='p
 function vistaInvestitore(){if(MODE!=='view')return;const v=S.opt.vistaLink==='web'?'web':'a4';$('vMode').hidden=v!=='web';setVista(v)}
 const SITO='https://antoniodenuccio1995-a11y.github.io/disalento.schedeint/';
 /* versione dello strumento: se sul sito ce n'è una più nuova (GitHub tiene in memoria la pagina fino a 10 minuti) compare l'avviso con "Aggiorna" */
-const VERSIONE='2026-12-11.1';let verNo=false;
+const VERSIONE='2026-12-28.1';let verNo=false;
 async function controllaVersione(){if(!online()||verNo||MODE==='view'||document.hidden)return;
   try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const VERSIONE='([^']+)'/.exec(await r.text());if(m&&m[1]!==VERSIONE)$('nuovaVer').hidden=false}catch(e){}}
 $('bNuovaVer').onclick=async()=>{$('bNuovaVer').disabled=true;try{if(dirty)await salvaCloud()}catch(e){}location.reload()};

@@ -76,6 +76,13 @@ Per ripartire: apri una nuova sessione con il repository `antoniodenuccio1995-a1
 - Sul computer sta sopra la colonna di sinistra, sul telefono sale dal basso.
 - Usa gli stessi gestori dell'editor (`onEdInput`, `onEdChange`); quando si chiude, `lists()` riallinea l'editor.
 
+**Capitale: già sostenuto, scomputato, da versare**
+- Ogni voce di `S.capitale` può avere `sost: true` (spesa già fatta) e `pag: 'scomputa'` (l'investitore non la versa: si compensa con il credito che ha con la società); senza, la voce è da sostenere e da versare.
+- `calc()` dà `gia`, `da`, `scomputo` e `versa` (= capitale − scomputo). Rendimento e rientro restano sul capitale complessivo.
+- **Pagina 1:** nel riquadro dell'investitore "Da versare" prende il posto del capitale, con la nota `invScomputo`.
+- **Pagina 2:** modulo `versamenti` ("Quanto versa l'investitore") sotto capitale e prezzo; la tabella del capitale si divide in già sostenuti / da sostenere.
+- **Excel:** colonne SI/NO e VERSA/SCOMPUTO con i totali.
+
 **Formati e viste**
 - **Formato degli importi:**
   - `fmtAbs(n, modo)` con i modi `eur` (esatti), `tondo` (arrotondati) e `k` (185k €).
@@ -128,7 +135,7 @@ node test.js ../index.html out/base --photos --exports --mobile
 ```
 
 ```bash
-for t in fmt cloud righe pag web logo qp menu arch reset; do node $t.js ../index.html out/$t; done
+for t in fmt cloud righe pag web logo qp menu arch reset versa; do node $t.js ../index.html out/$t; done
 ```
 
 `harness.js` serve le librerie e i caratteri da `node_modules` e blocca la rete; `cloud.js` e `web.js` simulano Supabase. Playwright e Chromium sono già installati nelle sessioni cloud.
