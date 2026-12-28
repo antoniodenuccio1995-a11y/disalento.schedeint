@@ -141,7 +141,7 @@ node test.js ../index.html out/base --photos --exports --mobile
 ```
 
 ```bash
-for t in fmt cloud righe pag web logo qp menu arch reset versa foto; do node $t.js ../index.html out/$t; done
+for t in fmt cloud righe pag web logo qp menu arch reset versa foto qa galleria; do node $t.js ../index.html out/$t; done
 ```
 
 `harness.js` serve le librerie e i caratteri da `node_modules` e blocca la rete; `cloud.js` e `web.js` simulano Supabase. Playwright e Chromium sono già installati nelle sessioni cloud.

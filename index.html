@@ -388,9 +388,10 @@ body:not(.viewer) #stage [data-ph]:hover::after{content:"Trascina per spostare l
 @media (hover:none){body:not(.viewer) #stage [data-ph]:hover::after{content:"Tocca per zoom e inquadratura"}}
 .qframe{width:100%;border-radius:8px;background-color:#EFE8E0;background-size:cover;background-repeat:no-repeat;cursor:grab;touch-action:none;margin:6px 0 4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .qframe.drag{cursor:grabbing}
-.qz{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;color:var(--mute);margin-bottom:6px}
+.qz{display:grid;grid-template-columns:auto minmax(0,1fr) 42px auto;gap:10px;align-items:center;font-size:13px;color:var(--mute);margin-bottom:6px}
 .qz input[type=range]{padding:0;min-height:32px;accent-color:var(--accent)}
 .qz button{min-height:36px;font-size:13px}
+.qz .qzv{font-size:12.5px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
 .cap{font-size:9.5px;color:var(--p-mute);margin-top:5px;letter-spacing:.02em}
 .hero .eyebrow{font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--p-terra)}
 .hero .t1{font:400 38px/1.05 var(--serif);margin:8px 0 6px;letter-spacing:-.012em;color:var(--p-title,var(--p-ink))}
@@ -905,7 +906,7 @@ let statusT;const status=t=>{$('status').textContent=t;clearTimeout(statusT);if(
 
 /* inquadratura delle foto: posizione "X% Y%" (0–100) e zoom da 1 a 3 */
 const okPos=p=>{const m=/^\s*(\d{1,3}(?:\.\d+)?)%\s+(\d{1,3}(?:\.\d+)?)%\s*$/.exec(String(p||''));return m&&+m[1]<=100&&+m[2]<=100?`${+(+m[1]).toFixed(1)}% ${+(+m[2]).toFixed(1)}%`:'50% 50%'};
-const okZoom=z=>Math.min(3,Math.max(1,Math.round((+z||1)*100)/100));
+const okZoom=z=>Math.min(3,Math.max(0.5,Math.round((+z||1)*100)/100));
 /* ---------- stato ---------- */
 function normalize(o){
   o=o&&typeof o==='object'?o:{};
@@ -1478,7 +1479,7 @@ const R={
   grafB(c){return`${K('grafBTit')}<div class="gr">${GR.prezzi(Object.assign(gdati(c),{larghezza:W_FULL,vis:visB(),txt:txtB()}))}</div>`},
   grafC(c,v,w){const d=gdati(c);return d.voci.length?`${K('capTitolo')}<div class="gr">${GR.capitale(Object.assign(d,{larghezza:w==='half'?W_HALF:W_FULL}))}</div>`:''},
   comparabili(c,v,w){return cmpHTML(c,w)},
-  galleria(){const g=S.galleria.filter(x=>x.src);if(!g.length)return{ph:`${K('galTitolo')}<div class="gal" style="--n:3">${S.galleria.map((x,i)=>`<div><div class="gi phbox" data-pick="gal" data-i="${i}">+ ${esc(x.cap||'Foto')}</div></div>`).join('')}</div>`};const big=S.opt.galGrande,gi=S.galleria.map((x,j)=>j).filter(j=>S.galleria[j].src);return g.length?`${K('galTitolo')}<div class="gal${big?' big':''}" style="--n:${g.length===1?2:g.length}">${g.map((x,i)=>`<div class="${big&&i===0&&g.length%2?'wide':''}"><div class="gi${x.fit?' fit':''}" ${x.fit?'':fotoAttr('gal',gi[i])} style="background-image:url('${imgURL(x.src)}')${x.fit?'':`;background-position:${esc(x.pos)}`}"></div>${x.cap?`<div class="cap">${esc(x.cap)}</div>`:''}</div>`).join('')}</div>`:''},
+  galleria(){const g=S.galleria.filter(x=>x.src);if(!g.length)return{ph:`${K('galTitolo')}<div class="gal" style="--n:3">${S.galleria.map((x,i)=>`<div><div class="gi phbox" data-pick="gal" data-i="${i}">+ ${esc(x.cap||'Foto')}</div></div>`).join('')}</div>`};const big=S.opt.galGrande,gi=S.galleria.map((x,j)=>j).filter(j=>S.galleria[j].src);return g.length?`${K('galTitolo')}<div class="gal${big?' big':''}" style="--n:${g.length===1?2:g.length}">${g.map((x,i)=>`<div class="${big&&i===0&&g.length%2?'wide':''}"><div class="gi${x.fit?' fit':''}" ${fotoAttr('gal',gi[i])} style="background-image:url('${imgURL(x.src)}');background-position:${esc(x.pos||'50% 50%')}"></div>${x.cap?`<div class="cap">${esc(x.cap)}</div>`:''}</div>`).join('')}</div>`:''},
   contatti(){const k=S.contatti;if(!k.nome&&!k.tel&&!k.email)return'';return`${K('contTitolo')}<div class="cont">${k.nome?`<div class="who">${esc(k.nome)}${k.ruolo?`<small>${esc(k.ruolo)}</small>`:''}</div>`:''}${k.tel?`<div>Tel. ${esc(k.tel)}</div>`:''}${k.email?`<div>${esc(k.email)}</div>`:''}</div>`},
   verifiche(){const it=S.verifiche.filter(x=>x.l);if(!it.length&&!S.documenti)return'';const lab={fatto:'Fatto','in corso':'In corso','da fare':'Da fare'};
     return`${K('verTitolo')}<div class="ver">${it.map(x=>`<div><span class="pill ${x.s==='fatto'?'ok':x.s==='in corso'?'wip':''}">${lab[x.s]||'Da fare'}</span>${esc(x.l)}</div>`).join('')}</div>${S.documenti?`<p class="note" style="margin-top:8px"><b>${esc(T('verDoc'))}:</b> ${esc(S.documenti)}</p>`:''}`},
@@ -1721,7 +1722,8 @@ const onEdChange=e=>{const t=e.target;
   else if(t.dataset.modWsel!=null){S.layout[+t.dataset.modWsel].w=t.value==='half'?'half':'full';save();mods();render();return}
   else if(t.dataset.modP!=null){moveToPage(+t.dataset.modP,+t.value);save();mods();render();return}
   else if(t.dataset.modSp!=null){S.layout[+t.dataset.modSp].sp=+t.value||0;save();render();return}
-  else return;save();render();};
+  else return;save();render();
+  if(t.dataset.c&&qpId&&t.closest('#qp')){const q=$('qp'),st=q.scrollTop;q.innerHTML=qpHTML(qpId);fmtSel();q.querySelectorAll('[data-ph]').forEach(inquadra);q.scrollTop=st}};
 $('ed').addEventListener('input',onEdInput);$('ed').addEventListener('change',onEdChange);$('qp').addEventListener('input',onEdInput);$('qp').addEventListener('change',onEdChange);
 $('ed').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.gbPreset){applicaPreset(d.gbPreset);return}
@@ -1746,29 +1748,37 @@ $('bLayout3').onclick=()=>{S.pagine=3;S.layout=clone(LAYOUT3);S.opt.galGrande=tr
 const NAT=new Map();
 function natSize(u){if(!u)return null;const n=NAT.get(u);if(n)return n.w?n:null;const im=new Image();NAT.set(u,{});im.onload=()=>{NAT.set(u,{w:im.naturalWidth,h:im.naturalHeight});document.querySelectorAll('[data-ph]').forEach(e=>{if(e.dataset.u===u)inquadra(e)})};im.src=u;return null}
 const fotoDi=(k,i)=>k==='cover'?{pos:S.fotoPos,zoom:S.fotoZoom,src:S.foto}:S.galleria[+i]||{};
-function fotoAttr(k,i){const f=fotoDi(k,i),u=imgURL(f.src);return`data-ph="${k}" data-i="${+i||0}" data-u="${esc(u)}" data-z="${okZoom(f.zoom)}"`}
+function fotoAttr(k,i){const f=fotoDi(k,i),u=imgURL(f.src);return`data-ph="${k}" data-i="${+i||0}" data-u="${esc(u)}" data-z="${okZoom(f.zoom)}"${f.fit?' data-fit="1"':''}`}
 /* zoom 1 = copre la cornice (background-size: cover); oltre, la foto cresce dal lato che la fa coprire */
-function inquadra(el){const z=+el.dataset.z||1,n=natSize(el.dataset.u);if(z<=1.001||!n){el.style.backgroundSize='';return}
-  const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h){el.style.backgroundSize='';return}
+function inquadra(el){const z=+el.dataset.z||1,n=natSize(el.dataset.u),fit=!!el.dataset.fit;if(Math.abs(z-1)<0.001||!n){el.style.backgroundSize=fit?'contain':'';return}
+  const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h){el.style.backgroundSize=fit?'contain':'';return}
+  if(fit){const sc=Math.min(w/n.w,h/n.h)*z;el.style.backgroundSize=`${(n.w*sc/w*100).toFixed(1)}% auto`;return}
   el.style.backgroundSize=n.w/n.h>w/h?`auto ${(z*100).toFixed(1)}%`:`${(z*100).toFixed(1)}% auto`}
 const sel=(k,i)=>`[data-ph="${k}"][data-i="${+i||0}"]`;
 function fotoSet(k,i,pos,zoom){const f=k==='cover'?null:S.galleria[+i];
   if(pos!=null){if(f)f.pos=pos;else S.fotoPos=pos}if(zoom!=null){if(f)f.zoom=zoom;else S.fotoZoom=zoom}
   for(const e of document.querySelectorAll(sel(k,i))){if(pos!=null)e.style.backgroundPosition=pos;if(zoom!=null){e.dataset.z=zoom;inquadra(e)}}
-  for(const e of document.querySelectorAll(`[data-fz="${k}"][data-fi="${+i||0}"]`))if(zoom!=null&&document.activeElement!==e)e.value=zoom}
+  for(const e of document.querySelectorAll(`[data-fz="${k}"][data-fi="${+i||0}"]`))if(zoom!=null&&document.activeElement!==e)e.value=zoom;
+  if(zoom!=null)for(const e of document.querySelectorAll(`[data-fzv="${k}"][data-fi="${+i||0}"]`))e.textContent=Math.round(zoom*100)+'%'}
 function qFoto(k,i){const f=fotoDi(k,i),u=imgURL(f.src),st=$('stage').querySelector(sel(k,i)),ar=st&&st.offsetWidth&&st.offsetHeight?(st.offsetWidth/st.offsetHeight).toFixed(3):(k==='cover'?'3.25':'1.333');
   const nome=k==='cover'?'Foto di copertina':(S.galleria[+i].cap||'Foto '+(+i+1));
   return`<h4 class="rgh">Inquadratura · ${esc(nome)}</h4><div class="qframe" ${fotoAttr(k,i)} style="aspect-ratio:${ar};background-image:url('${u}');background-position:${esc(f.pos||'50% 50%')}" title="Trascina per spostare la foto"></div>
-  <div class="qz"><span>Zoom</span><input type="range" min="1" max="3" step="0.05" value="${okZoom(f.zoom)}" data-fz="${k}" data-fi="${+i||0}" aria-label="Zoom: ${esc(nome)}"><button type="button" data-fcen="${k}" data-fi="${+i||0}">Centra</button></div>`}
+  <div class="qz"><span>Zoom</span><input type="range" min="0.5" max="3" step="0.05" value="${okZoom(f.zoom)}" data-fz="${k}" data-fi="${+i||0}" aria-label="Zoom: ${esc(nome)}"><b class="qzv" data-fzv="${k}" data-fi="${+i||0}">${Math.round(okZoom(f.zoom)*100)}%</b><button type="button" data-fcen="${k}" data-fi="${+i||0}">Centra</button></div>`}
 let fd=null,fdMosso=false;
 document.addEventListener('pointerdown',e=>{if(MODE==='view'||e.button>0)return;const el=e.target.closest('[data-ph]');if(!el)return;
   const q=el.classList.contains('qframe');if(!q&&!el.closest('#stage'))return;if(!q&&e.pointerType==='touch')return;
   const n=natSize(el.dataset.u),w=el.offsetWidth,h=el.offsetHeight;if(!n||!w||!h)return;e.preventDefault();
-  const r=el.getBoundingClientRect(),k=r.width/w,z=+el.dataset.z||1,sc=Math.max(w/n.w,h/n.h)*z,ox=(n.w*sc-w)*k,oy=(n.h*sc-h)*k;
+  const r=el.getBoundingClientRect(),k=r.width/w,z=+el.dataset.z||1,fit=!!el.dataset.fit,sc=(fit?Math.min(w/n.w,h/n.h):Math.max(w/n.w,h/n.h))*z,ox=(n.w*sc-w)*k,oy=(n.h*sc-h)*k;
   const [px,py]=okPos(fotoDi(el.dataset.ph,el.dataset.i).pos).split(' ').map(parseFloat);
-  fd={el,k:el.dataset.ph,i:el.dataset.i,x0:e.clientX,y0:e.clientY,px,py,ox,oy,mosso:false};try{el.setPointerCapture(e.pointerId)}catch(x){}el.classList.add('drag')});
-document.addEventListener('pointermove',e=>{if(!fd)return;const dx=e.clientX-fd.x0,dy=e.clientY-fd.y0;if(!fd.mosso&&Math.hypot(dx,dy)<4)return;fd.mosso=true;
-  const cl=v=>Math.min(100,Math.max(0,v)),x=fd.ox>0.5?cl(fd.px-dx/fd.ox*100):fd.px,y=fd.oy>0.5?cl(fd.py-dy/fd.oy*100):fd.py;
+  fd={el,k:el.dataset.ph,i:el.dataset.i,x0:e.clientX,y0:e.clientY,px,py,ox,oy,n,w,h,kk:k,z,fit,mosso:false};try{el.setPointerCapture(e.pointerId)}catch(x){}el.classList.add('drag')});
+document.addEventListener('pointermove',e=>{if(!fd)return;const dx=e.clientX-fd.x0,dy=e.clientY-fd.y0;if(!fd.mosso&&Math.hypot(dx,dy)<4)return;
+  /* foto con le stesse proporzioni della cornice: senza zoom non c'è niente da spostare, quindi la ingrandisco un poco */
+  const asseX=Math.abs(dx)>=Math.abs(dy);
+  if(!fd.mosso&&Math.abs(asseX?fd.ox:fd.oy)<8&&fd.z<3){const s0=fd.fit?Math.min(fd.w/fd.n.w,fd.h/fd.n.h):Math.max(fd.w/fd.n.w,fd.h/fd.n.h),
+      z=Math.min(3,Math.max(fd.z,1.25,asseX?1.15*fd.w/(fd.n.w*s0):1.15*fd.h/(fd.n.h*s0)));z>fd.z+0.01&&fotoSet(fd.k,fd.i,null,+z.toFixed(2));fd.z=+z.toFixed(2);
+    const sc=s0*fd.z;fd.ox=(fd.n.w*sc-fd.w)*fd.kk;fd.oy=(fd.n.h*sc-fd.h)*fd.kk;status('Ho ingrandito un poco la foto per poterla spostare. Per regolare lo zoom toccala.')}
+  fd.mosso=true;
+  const cl=v=>Math.min(100,Math.max(0,v)),x=Math.abs(fd.ox)>0.5?cl(fd.px-dx/fd.ox*100):fd.px,y=Math.abs(fd.oy)>0.5?cl(fd.py-dy/fd.oy*100):fd.py;
   fotoSet(fd.k,fd.i,`${+x.toFixed(1)}% ${+y.toFixed(1)}%`,null)});
 const fineFd=()=>{if(!fd)return;fd.el.classList.remove('drag');if(fd.mosso){fdMosso=true;setTimeout(()=>{fdMosso=false},60);save()}fd=null};
 document.addEventListener('pointerup',fineFd);document.addEventListener('pointercancel',fineFd);
@@ -1816,7 +1826,7 @@ function qpHTML(id){const g=TESTI.find(x=>x[0]===id),vis=i=>`<h4 class="rgh">${e
   if(id==='grafB')h+=`<h4 class="rgh">Impostazioni pronte</h4>${presetHTML()}`+vis(0);
   if(id==='scenari')h+=vis(1)+vis(2);
   if(id==='foto'&&S.foto)h+=qFoto('cover',0);
-  if(id==='galleria')S.galleria.forEach((g,j)=>{if(g.src&&!g.fit)h+=qFoto('gal',j)});
+  if(id==='galleria')S.galleria.forEach((g,j)=>{if(g.src)h+=qFoto('gal',j)+`<label class="chk" style="margin:2px 0 8px"><input type="checkbox" data-c="galleria.${j}.fit" ${g.fit?'checked':''}> Foto intera, senza ritagliare (per planimetrie)</label>`});
   if(id==='investitore')h+=`<div class="vis" style="margin-top:10px"><label class="chk"><input type="checkbox" data-o="annuo" ${S.opt.annuo?'checked':''}> Rendimento anche su base annua</label><label class="chk"><input type="checkbox" data-o="invNota" ${S.opt.invNota?'checked':''}> Nota sotto il rendimento (capitale che torna e pareggio)</label></div>`;
   if(g)h+=`<h4 class="rgh">Scritte</h4><p class="hint" style="margin:0 0 4px">Vuoto = scritta originale (in grigio). Le parole tra graffe diventano numeri.${g[2].some(r=>r[2])?' A destra: importo esatto, arrotondato o in k, riga per riga.':''}</p>${g[2].map(rigaTesto).join('')}`;
   else if(id!=='pagina')h+=`<p class="hint" style="margin-top:10px">Le scritte di questo riquadro si cambiano in “${esc(DATI_SEC[id]||'Immobile e testi principali')}”.</p>`;
@@ -2140,7 +2150,7 @@ if(MODE==='view'){document.body.classList.add('viewer');$('wrap').dataset.tab='p
 function vistaInvestitore(){if(MODE!=='view')return;const v=S.opt.vistaLink==='web'?'web':'a4';$('vMode').hidden=v!=='web';setVista(v)}
 const SITO='https://antoniodenuccio1995-a11y.github.io/disalento.schedeint/';
 /* versione dello strumento: se sul sito ce n'è una più nuova (GitHub tiene in memoria la pagina fino a 10 minuti) compare l'avviso con "Aggiorna" */
-const VERSIONE='2026-12-28.5';let verNo=false;
+const VERSIONE='2026-12-28.8';let verNo=false;
 async function controllaVersione(){if(!online()||verNo||MODE==='view'||document.hidden)return;
   try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const VERSIONE='([^']+)'/.exec(await r.text());if(m&&m[1]!==VERSIONE)$('nuovaVer').hidden=false}catch(e){}}
 $('bNuovaVer').onclick=async()=>{$('bNuovaVer').disabled=true;try{if(dirty)await salvaCloud()}catch(e){}location.reload()};
