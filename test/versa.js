@@ -10,6 +10,7 @@ const dati={nome:'Casa Ortelle',titolo:'Casa Ortelle',claim:'Ortelle',layoutVer:
   const txt=sel=>p.evaluate(s=>[...document.querySelectorAll(s)].map(x=>x.innerText.replace(/\s+/g,' ').trim()).join(' | '),sel);
   console.log('riquadro investitore:',await txt('#stage [data-b="investitore"]'));
   console.log('capitale:',await txt('#stage [data-b="capitale"] tr'));
+  console.log('alla vendita:',await txt('#stage [data-b="capitale"] tr.gh.vd, #stage [data-b="capitale"] tr.vd ~ tr'));
   console.log('riepilogo in alto:',await txt('#sum'));
   console.log('riepilogo versamenti (pagina):',await p.evaluate(()=>{const b=document.querySelector('#stage [data-b="versamenti"]');return b?b.closest('.page').dataset.p+' · '+b.innerText.replace(/\s+/g,' '):'ASSENTE'}));
   await p.locator('#stage [data-b="versamenti"]').screenshot({path:path.join(out,'versamenti.png')});

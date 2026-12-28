@@ -80,7 +80,8 @@ Per ripartire: apri una nuova sessione con il repository `antoniodenuccio1995-a1
 - Ogni voce di `S.capitale` può avere `sost: true` (spesa già fatta) e `pag: 'scomputa'` (l'investitore non la versa: si compensa con il credito che ha con la società); senza, la voce è da sostenere e da versare.
 - `calc()` dà `gia`, `da`, `scomputo` e `versa` (= capitale − scomputo). Rendimento e rientro restano sul capitale complessivo.
 - **Pagina 1:** nel riquadro dell'investitore "Da versare" prende il posto del capitale, con la nota `invScomputo`.
-- **Pagina 2:** modulo `versamenti` ("Quanto versa l'investitore") sotto capitale e prezzo; la tabella del capitale si divide in già sostenuti / da sostenere.
+- **Pagina 2, impieghi:** la tabella "Dove va il capitale" ha fasi numerate e colorate: 1 già sostenuti (salvia), 2 da sostenere (terracotta), poi il capitale totale e 3 "Alla vendita" (grigio), con i costi di vendita (agenzia) pagati dal ricavato. Le voci a 0 € non compaiono.
+- **Pagina 2, fonti:** il modulo `versamenti` ("Quanto versa l'investitore"), sotto capitale e prezzo, mostra una riga con il capitale complessivo e la barra proporzionale tra la parte scomputata dal credito e quella da versare; le due fonti fanno il capitale (come in una tabella fonti e impieghi). Senza parte scomputata mostra le caselle.
 - **Excel:** colonne SI/NO e VERSA/SCOMPUTO con i totali.
 
 **Formati e viste**
